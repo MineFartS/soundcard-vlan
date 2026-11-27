@@ -1,19 +1,9 @@
 # generate conf per platform
 file(READ "${CUSTOM_CONF_DIR}/generic.conf" file_content)
 
-if(LINUX)
-  string(REGEX REPLACE "\n%W%[^\n]*" "" file_content "${file_content}")
-  string(REGEX REPLACE "\n%M%[^\n]*" "" file_content "${file_content}")
-  string(REGEX REPLACE "\n%L%([^\n]*)" "\n\\1" file_content "${file_content}")
-elseif(WIN32 OR CYGWIN)
-  string(REGEX REPLACE "\n%M%[^\n]*" "" file_content "${file_content}")
-  string(REGEX REPLACE "\n%L%[^\n]*" "" file_content "${file_content}")
-  string(REGEX REPLACE "\n%W%([^\n]*)" "\n\\1" file_content "${file_content}")
-else() # macOS FreeBSD OpenBSD
-  string(REGEX REPLACE "\n%W%[^\n]*" "" file_content "${file_content}")
-  string(REGEX REPLACE "\n%L%[^\n]*" "" file_content "${file_content}")
-  string(REGEX REPLACE "\n%M%([^\n]*)" "\n\\1" file_content "${file_content}")
-endif()
+string(REGEX REPLACE "\n%W%[^\n]*" "" file_content "${file_content}")
+string(REGEX REPLACE "\n%M%[^\n]*" "" file_content "${file_content}")
+string(REGEX REPLACE "\n%L%([^\n]*)" "\n\\1" file_content "${file_content}")
 
 # remove remark
 string(REGEX REPLACE "\n%R%[^\n]*" "" file_content "${file_content}")
@@ -31,12 +21,10 @@ file(WRITE "${CMAKE_BINARY_DIR}/direwolf.conf" "${file_content}")
 # says that we should use the /usr/lib/udev/rules.d location when building a package.
 # TODO:  I think the proper solution is to select the location based on whether
 # the application installation location is /usr/local or /usr.
-if(LINUX)
-  if (CMAKE_INSTALL_PREFIX STREQUAL "/usr/local") 
+if (CMAKE_INSTALL_PREFIX STREQUAL "/usr/local") 
     install(FILES "${CUSTOM_CONF_DIR}/99-direwolf-cmedia.rules" DESTINATION /etc/udev/rules.d/)
-  else()
+else()
     install(FILES "${CUSTOM_CONF_DIR}/99-direwolf-cmedia.rules" DESTINATION /usr/lib/udev/rules.d/)
-  endif()
 endif()
 
 install(FILES "${CMAKE_BINARY_DIR}/direwolf.conf" DESTINATION ${INSTALL_CONF_DIR})

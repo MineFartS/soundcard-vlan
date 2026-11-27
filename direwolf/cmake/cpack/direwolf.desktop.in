@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=@APPLICATION_NAME@
 Comment=APRS Soundcard TNC
-Exec=@APPLICATION_DESKTOP_EXEC@
+Exec=xterm -e direwolf
 Icon=@CMAKE_PROJECT_NAME@_icon.png
 StartupNotify=true
 Terminal=false

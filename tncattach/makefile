@@ -1,35 +1,23 @@
-.DEFAULT_GOAL := all
 .PHONY: all clean install uninstall tncattach
 
-RM ?= rm
-INSTALL ?= install
-CC ?= gcc
-CFLAGS ?= -Wall -std=gnu11 -static-libgcc
-LDFLAGS ?= 
-PREFIX ?= /usr/local
+all:
+	gcc -Wall -std=gnu11 -static-libgcc tncattach.c Serial.c TCP.c KISS.c TAP.c -o tncattach
 
-all: tncattach
 rebuild: clean all
 
 clean:
-	@echo "Cleaning tncattach build..."
-	$(RM) -f tncattach
-
-tncattach:
-	@echo "Making tncattach..."
-	@echo "Compiling with: $(CC)"
-	$(CC) $(CFLAGS) $(LDFLAGS) tncattach.c Serial.c TCP.c KISS.c TAP.c -o tncattach
+	rm -f tncattach
 
 install:
 	@echo "Installing tncattach..."
-	$(INSTALL) -d $(DESTDIR)/$(PREFIX)/bin
-	$(INSTALL) -Dm755 tncattach $(DESTDIR)/$(PREFIX)/bin/tncattach
+	install -d $(DESTDIR)//usr/local/bin
+	install -Dm755 tncattach $(DESTDIR)//usr/local/bin/tncattach
 	@echo "Installing man page..."
 	gzip -9 tncattach.8
-	$(INSTALL) -d $(DESTDIR)/$(PREFIX)/share/man/man8
-	$(INSTALL) -Dm644 tncattach.8.gz $(DESTDIR)/$(PREFIX)/share/man/man8/tncattach.8.gz
+	install -d $(DESTDIR)//usr/local/share/man/man8
+	install -Dm644 tncattach.8.gz $(DESTDIR)//usr/local/share/man/man8/tncattach.8.gz
 
 uninstall:
 	@echo "Uninstalling tncattach"
-	$(RM) $(DESTDIR)/$(PREFIX)/bin/tncattach
-	$(RM) $(DESTDIR)/$(PREFIX)/share/man/man8/tncattach.8.gz
+	rm $(DESTDIR)//usr/local/bin/tncattach
+	rm $(DESTDIR)//usr/local/share/man/man8/tncattach.8.gz

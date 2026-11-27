@@ -648,26 +648,13 @@ if(OPTIONAL_TEST)
     ${CUSTOM_SRC_DIR}/dlq.c
     )
 
-  if(LINUX)
-    list(APPEND walk96_SOURCES
+  list(APPEND walk96_SOURCES
       ${CUSTOM_SRC_DIR}/audio.c
-      )
-    if(UDEV_FOUND)
+    )
+  if(UDEV_FOUND)
       list(APPEND walk96_SOURCES
         ${CUSTOM_SRC_DIR}/cm108.c
         )
-    endif()
-  elseif(WIN32 OR CYGWIN) # windows
-    list(APPEND walk96_SOURCES
-      ${CUSTOM_SRC_DIR}/audio_win.c
-      )
-    list(REMOVE_ITEM walk96_SOURCES
-      ${CUSTOM_SRC_DIR}/dwgpsd.c
-      )
-  else() # macOS freebsd openbsd
-    list(APPEND walk96_SOURCES
-      ${CUSTOM_SRC_DIR}/audio_portaudio.c
-      )
   endif()
 
   add_executable(walk96
