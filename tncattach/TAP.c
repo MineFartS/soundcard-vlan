@@ -1,4 +1,4 @@
-#include "TAP.h"
+#include "tncattach/TAP.h"
 
 char tap_name[IFNAMSIZ];
 

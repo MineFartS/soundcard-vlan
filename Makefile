@@ -2,11 +2,9 @@
 # Copyright (c) 2026 Phil Hunt <philiphuntiv@gmail.com>
 # SPDX-License-Identifier: MIT
 
-INCLUDES := -I. -Itncattach
+CFLAGS   := -O2 -Wall -Wextra -I.
 
-CFLAGS   := -O2 -Wall -Wextra $(INCLUDES)
-
-CXXFLAGS := -std=c++17 -O2 -Wall -Wextra $(INCLUDES)
+CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -I.
 
 # Object files
 OBJS     := build/main.o \

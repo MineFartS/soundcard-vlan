@@ -9,7 +9,7 @@
 #include <linux/if_tun.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
-#include "Constants.h"
+#include "tncattach/Constants.h"
 
 int open_tap(void);
 int close_tap(int tap_fd);
