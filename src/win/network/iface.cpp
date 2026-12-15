@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Phil Hunt <philiphuntiv@gmail.com>
 // SPDX-License-Identifier: MIT
 
+#include <stdint.h>
 #include <atomic>
 #include <cassert>
 #include <cstdint>
@@ -10,19 +11,15 @@
 #include <string>
 #include <thread>
 
+#include "src/base/network/iface.hpp"
+
 #include "src/win/network/tncattach.cpp"
 #include "src/win/audio/tx.cpp"
 
-// Hooks implemented in main.cpp
-extern std::atomic<bool> running;
-void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len);
+class Iface : public _Iface { public:
+    using _Iface::_Iface;
 
-extern inline void net_cleanup();
-
-namespace network {
-    using std::string;
-
-    static SOCKET kiss_pipe[2] = {INVALID_SOCKET, INVALID_SOCKET};
+    SOCKET kiss_pipe[2] = {INVALID_SOCKET, INVALID_SOCKET};
 
     // Windows replacement for POSIX socketpair(AF_UNIX, SOCK_STREAM, 0, sv)
     static bool create_win_socketpair(SOCKET sv[2]) {
@@ -72,20 +69,15 @@ namespace network {
         return true;
     }
 
-    bool init(
-        const string& ip_arg,
-        const string& mask_arg,
-        int mtu_val
-    ) {
+    bool init() override {
         WSADATA wsa_data;
         if (WSAStartup(MAKEWORD(2, 2), &wsa_data) != 0) {
             std::cerr << "WSAStartup failed\n";
             return false;
         }
 
-        strncpy_s(ipv4_buf, sizeof(ipv4_buf), ip_arg.c_str(), _TRUNCATE);
-        strncpy_s(netmask_buf, sizeof(netmask_buf), mask_arg.c_str(), _TRUNCATE);
-        mtu = mtu_val;
+        strncpy_s(ipv4_buf, sizeof(ipv4_buf), ipaddr.c_str(), _TRUNCATE);
+        strncpy_s(netmask_buf, sizeof(netmask_buf), netmask.c_str(), _TRUNCATE);
 
         if (!create_win_socketpair(kiss_pipe)) {
             std::cerr << "Failed to create loopback socketpair: " << WSAGetLastError() << "\n";
@@ -96,7 +88,6 @@ namespace network {
         attached_if = open_tap();
         if (attached_if < 0) {
             std::cerr << "Failed to open TUN interface (did you run as Administrator?)\n";
-            net_cleanup();
             return false;
         }
 
@@ -106,19 +97,32 @@ namespace network {
         return true;
     }
 
-    void run() {
-        uint8_t tun_rx_buf[2048];
-        while (running) {
-            int n = read_tap(tun_rx_buf, sizeof(tun_rx_buf));
-            if (n <= 0) break;
+    int read_input(uint8_t* buf, size_t len) override {
+        while (true) {
+            DWORD packet_size = 0;
+            BYTE* packet = WintunReceivePacket(wintun_session, &packet_size);
 
-            if (n < 24) continue;
-            uint8_t ip_version = (tun_rx_buf[4] >> 4) & 0x0F;
-            if (noipv6 && ip_version == 6) continue;
+            if (packet) {
+                if (packet_size > len) {
+                    // Buffer too small; drop packet or handle error
+                    WintunReleaseReceivePacket(wintun_session, packet);
+                    return -1; 
+                }
+                std::memcpy(buf, packet, packet_size);
+                WintunReleaseReceivePacket(wintun_session, packet);
+                return static_cast<int>(packet_size);
+            }
 
-            // Note: Ensure kiss_write_frame in KISS.c uses send() instead of POSIX write()
-            kiss_write_frame(static_cast<int>(kiss_pipe[0]), tun_rx_buf, n);
+            return -1;
         }
+    }
+
+    void write_output(uint8_t* buf, size_t len) override {
+        BYTE* packet = WintunAllocateSendPacket(wintun_session, static_cast<DWORD>(len));
+        if (!packet) return;
+
+        std::memcpy(packet, buf, len);
+        WintunSendPacket(wintun_session, packet);
     }
 
     void on_demodulated_byte(uint8_t byte) {
@@ -126,7 +130,7 @@ namespace network {
         kiss_serial_read(byte);
     }
 
-    void stop() {
+    void cleanup() override {
         if (attached_if >= 0) {
             close_tap(attached_if);
             attached_if = -1;
@@ -141,9 +145,5 @@ namespace network {
         }
         WSACleanup();
     }
-}
-
-extern "C" void cleanup(void) {
-    net_cleanup();
-}
-
+    
+};

@@ -12,27 +12,14 @@
 #include "lib/argparse/argparse.hpp"
 
 #ifdef _WIN32
-    #include "src/win/network/net.cpp"
+    #include "src/win/network/iface.cpp"
 #else
-    #include "src/nix/network/net.cpp"
+    #include "src/nix/network/iface.cpp"
 #endif
 
-constexpr auto net_init = &network::init;
-constexpr auto on_demodulated_byte = &network::on_demodulated_byte;
-
-inline void net_run_loop() {
-    running = true;
-    audio::tx::start(network::kiss_pipe[1]);
-    network::run();
-}
-
-inline void net_cleanup() {
-    running = false;
-    audio::tx::stop();
-    network::stop();
-}
-
 using std::string;
+
+Iface *iface = nullptr;
 
 std::atomic<bool> running{true};
 
@@ -40,12 +27,18 @@ void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
     // TODO: Modulate `kiss_bytes` into float audio samples and push to miniaudio TX buffer.
     // Loopback test for now:
     for (size_t i = 0; i < len; ++i) {
-        on_demodulated_byte(kiss_bytes[i]);
+        iface->on_demodulated_byte(kiss_bytes[i]);
     }
 }
 
-void signal_handler(int) {
-    net_cleanup();
+void cleanup(void) {
+    running = false;
+    audio::tx::stop();
+    iface->cleanup();
+}
+
+void cleanup(int) {
+    cleanup();
     std::exit(0);
 }
 
@@ -70,17 +63,23 @@ int main(int argc, char** argv) {
         std::cerr << err.what() << "\n\n" << program;
         return 1;
     }
+    
+    iface = new Iface(
+        program.get<string>("--ip"),
+        program.get<string>("--netmask")
+    );
 
-    string ip_arg = program.get<string>("--ip");
-    string mask_arg = program.get<string>("--netmask");
+    std::signal(SIGINT, cleanup);
+    std::signal(SIGTERM, cleanup);
 
-    std::signal(SIGINT, signal_handler);
-    std::signal(SIGTERM, signal_handler);
-
-    if (!net_init(ip_arg, mask_arg, 576))
+    if (!iface->init())
         return 1;
 
-    net_run_loop();
-    net_cleanup();
+    running = true;
+    audio::tx::start(iface->kiss_pipe[1]);
+    iface->run();
+
+    cleanup();
+
     return 0;
 }
