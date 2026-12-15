@@ -23,7 +23,7 @@ all: $(TARGET)
 wintun_res.o: resource.rc
 	windres $< -O coff -o $@
 
-$(TARGET): main.cpp $(RES_OBJ)
+$(TARGET): src/main.cpp $(RES_OBJ)
 	g++ $(CXXFLAGS) $< $(RES_OBJ) -o $@ $(LDFLAGS)
 
 clean:

@@ -18,9 +18,9 @@
 #include <unistd.h>
 
 extern "C" {
-    #include "tncattach/Constants.h"
-    #include "tncattach/TAP.c"
-    #include "tncattach/KISS.c"
+    #include "lib/tncattach/Constants.h"
+    #include "lib/tncattach/TAP.c"
+    #include "lib/tncattach/KISS.c"
 }
 
 // Globals required by unmodified TAP.c and KISS.c

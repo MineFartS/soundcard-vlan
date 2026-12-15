@@ -1,8 +1,8 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "tncattach/KISS.h"
-#include "tncattach/Serial.h"
+#include "lib/tncattach/KISS.h"
+#include "lib/tncattach/Serial.h"
 
 int frame_len;
 bool IN_FRAME;

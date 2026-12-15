@@ -9,12 +9,12 @@
 #include <iostream>
 #include <string>
 
-#include "argparse/argparse.hpp"
+#include "lib/argparse/argparse.hpp"
 
 #ifdef _WIN32
-    #include "win.cpp"
+    #include "src/win/_main.cpp"
 #else
-    #include "nix.cpp"
+    #include "src/nix/_main.cpp"
 #endif
 
 using std::string;

@@ -19,7 +19,7 @@
 #include <vector>
 #include <random>
 
-#include "wintun/wintun.h"
+#include "lib/wintun/wintun.h"
 
 // Hooks implemented in main.cpp
 extern std::atomic<bool> running;

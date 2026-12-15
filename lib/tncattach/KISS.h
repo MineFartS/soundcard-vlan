@@ -1,5 +1,5 @@
 #include <stdint.h>
-#include "tncattach/Constants.h"
+#include "lib/tncattach/Constants.h"
 
 #define FEND 0xC0
 #define FESC 0xDB
