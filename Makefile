@@ -4,12 +4,23 @@
 
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -I.
 
+ifeq ($(OS),Windows_NT)
+    TARGET  := soundcard-vlan.exe
+	LDFLAGS := -liphlpapi -lws2_32 -lpthread -lm
+    CLEAN   := if exist $(TARGET) del /q $(TARGET)
+else
+    TARGET  := soundcard-vlan
+    LDFLAGS := -ldl -lpthread -lm
+    CLEAN   := rm -f $(TARGET)
+endif
+
 .PHONY: all clean
 
-all: soundcard-vlan
+all: $(TARGET)
 
-soundcard-vlan: main.cpp
-	g++ $(CXXFLAGS) $< -o $@ -ldl -lpthread -lm
+$(TARGET): main.cpp
+	g++ $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 
 clean:
-	rm -f soundcard-vlan
+	$(CLEAN)
+

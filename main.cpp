@@ -11,7 +11,9 @@
 
 #include "argparse/argparse.hpp"
 
-#ifndef _WIN32
+#ifdef _WIN32
+    #include "win.cpp"
+#else
     #include "nix.cpp"
 #endif
 
