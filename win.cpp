@@ -17,6 +17,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <random>
 
 #include "wintun/wintun.h"
 
@@ -59,9 +60,36 @@ inline uint8_t netmask_to_prefix(const std::string& mask_str) {
 }
 
 inline bool load_wintun() {
-    wintun_dll = LoadLibraryExW(L"wintun.dll", nullptr, LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+    using namespace std;
+
+    HRSRC res = FindResourceW(nullptr, MAKEINTRESOURCEW(101), MAKEINTRESOURCEW(10));
+
+    HGLOBAL res_data = LoadResource(nullptr, res);
+    DWORD res_size = SizeofResource(nullptr, res);
+    const void* raw_bytes = LockResource(res_data);
+
+    wchar_t temp_dir[MAX_PATH];
+    GetTempPathW(MAX_PATH, temp_dir);
+
+    wstringstream ss;
+    ss << temp_dir << hex << setw(8) << setfill(L'0') << random_device{}() << L".dll";
+    wstring dll_path = ss.str();
+
+    HANDLE file = CreateFileW(
+        dll_path.c_str(), 
+        GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+        CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr
+    );
+
+    if (file != INVALID_HANDLE_VALUE) {
+        DWORD written = 0;
+        WriteFile(file, raw_bytes, res_size, &written, nullptr);
+        CloseHandle(file);
+    }
+
+    wintun_dll = LoadLibraryW(dll_path.c_str());
     if (!wintun_dll) {
-        std::cerr << "Error: Could not load wintun.dll. Ensure it is next to the executable.\n";
+        cerr << "Failed to load wintun.dll (err=" << GetLastError() << ")\n";
         return false;
     }
 

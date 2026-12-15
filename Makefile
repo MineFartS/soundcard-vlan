@@ -6,11 +6,13 @@ CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -I.
 
 ifeq ($(OS),Windows_NT)
     TARGET  := soundcard-vlan.exe
+    RES_OBJ := wintun_res.o 
 	LDFLAGS := -liphlpapi -lws2_32 -lpthread -lm
-    CLEAN   := if exist $(TARGET) del /q $(TARGET)
+    CLEAN   := if exist $(TARGET) del /q $(TARGET) && if exist $(RES_OBJ) del /q $(RES_OBJ)
 else
     TARGET  := soundcard-vlan
     LDFLAGS := -ldl -lpthread -lm
+    RES_OBJ :=
     CLEAN   := rm -f $(TARGET)
 endif
 
@@ -18,8 +20,11 @@ endif
 
 all: $(TARGET)
 
-$(TARGET): main.cpp
-	g++ $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+wintun_res.o: resource.rc
+	windres $< -O coff -o $@
+
+$(TARGET): main.cpp $(RES_OBJ)
+	g++ $(CXXFLAGS) $< $(RES_OBJ) -o $@ $(LDFLAGS)
 
 clean:
 	$(CLEAN)

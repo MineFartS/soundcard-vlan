@@ -1,3 +1,4 @@
 /build
 soundcard-vlan
 soundcard-vlan.exe
+wintun_res.o
