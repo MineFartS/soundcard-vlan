@@ -59,6 +59,13 @@ inline uint8_t netmask_to_prefix(const std::string& mask_str) {
     return prefix;
 }
 
+template <typename T>
+inline void load_proc(HMODULE mod, const char* name, T& out_fn) {
+    out_fn = reinterpret_cast<T>(reinterpret_cast<void*>(GetProcAddress(mod, name)));
+    if (!out_fn) 
+        std::cerr << "Missing export: " << name << "\n";
+}
+
 inline bool load_wintun() {
     using namespace std;
 
@@ -93,21 +100,16 @@ inline bool load_wintun() {
         return false;
     }
 
-    #define LOAD_FUNC(name) \
-        name = reinterpret_cast<decltype(name)>(GetProcAddress(wintun_dll, #name)); \
-        if (!name) { std::cerr << "Missing Wintun export: " #name "\n"; return false; }
-
-    LOAD_FUNC(WintunCreateAdapter);
-    LOAD_FUNC(WintunCloseAdapter);
-    LOAD_FUNC(WintunGetAdapterLUID);
-    LOAD_FUNC(WintunStartSession);
-    LOAD_FUNC(WintunEndSession);
-    LOAD_FUNC(WintunGetReadWaitEvent);
-    LOAD_FUNC(WintunReceivePacket);
-    LOAD_FUNC(WintunReleaseReceivePacket);
-    LOAD_FUNC(WintunAllocateSendPacket);
-    LOAD_FUNC(WintunSendPacket);
-    #undef LOAD_FUNC
+    load_proc(wintun_dll, "WintunCreateAdapter", WintunCreateAdapter);
+    load_proc(wintun_dll, "WintunCloseAdapter", WintunCloseAdapter);
+    load_proc(wintun_dll, "WintunGetAdapterLUID", WintunGetAdapterLUID);
+    load_proc(wintun_dll, "WintunStartSession", WintunStartSession);
+    load_proc(wintun_dll, "WintunEndSession", WintunEndSession);
+    load_proc(wintun_dll, "WintunGetReadWaitEvent", WintunGetReadWaitEvent);
+    load_proc(wintun_dll, "WintunReceivePacket", WintunReceivePacket);
+    load_proc(wintun_dll, "WintunReleaseReceivePacket", WintunReleaseReceivePacket);
+    load_proc(wintun_dll, "WintunAllocateSendPacket", WintunAllocateSendPacket);
+    load_proc(wintun_dll, "WintunSendPacket", WintunSendPacket);
 
     return true;
 }

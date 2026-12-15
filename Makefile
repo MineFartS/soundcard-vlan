@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Phil Hunt <philiphuntiv@gmail.com>
 # SPDX-License-Identifier: MIT
 
-CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -I.
+CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Wno-unknown-pragmas -I.
 
 ifeq ($(OS),Windows_NT)
     TARGET  := soundcard-vlan.exe
