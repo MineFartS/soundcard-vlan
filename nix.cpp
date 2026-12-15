@@ -19,8 +19,8 @@
 
 extern "C" {
     #include "tncattach/Constants.h"
-    #include "tncattach/TAP.h"
-    #include "tncattach/KISS.h"
+    #include "tncattach/TAP.c"
+    #include "tncattach/KISS.c"
 }
 
 // Globals required by unmodified TAP.c and KISS.c

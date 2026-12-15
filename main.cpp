@@ -12,7 +12,7 @@
 #include "argparse/argparse.hpp"
 
 #ifndef _WIN32
-    #include "nix.hpp"
+    #include "nix.cpp"
 #endif
 
 using std::string;
