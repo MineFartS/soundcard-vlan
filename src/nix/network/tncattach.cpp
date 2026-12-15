@@ -2,8 +2,6 @@
 // Copyright (c) 2026 Phil Hunt <philiphuntiv@gmail.com>
 // SPDX-License-Identifier: MIT
 
-#pragma once
-
 #include <linux/if_tun.h>
 #include <net/if.h>
 
