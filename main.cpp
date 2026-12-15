@@ -21,6 +21,12 @@ using std::string;
 
 std::atomic<bool> running{true};
 
+extern bool net_init(
+    const string& ip_arg, 
+    const string& mask_arg, 
+    int mtu_val
+);
+
 void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
     // TODO: Modulate `kiss_bytes` into float audio samples and push to miniaudio TX buffer.
     // Loopback test for now:

@@ -62,7 +62,7 @@ inline void net_cleanup() {
     if (audio_tx_thread.joinable()) audio_tx_thread.join();
 }
 
-inline bool net_init(const std::string& ip_arg, const std::string& mask_arg, int mtu_val) {
+extern bool net_init(const std::string& ip_arg, const std::string& mask_arg, int mtu_val) {
     strncpy(ipv4_buf, ip_arg.c_str(), sizeof(ipv4_buf) - 1);
     strncpy(netmask_buf, mask_arg.c_str(), sizeof(netmask_buf) - 1);
     mtu = mtu_val;

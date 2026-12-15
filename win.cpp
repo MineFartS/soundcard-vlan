@@ -172,7 +172,7 @@ inline void net_cleanup() {
     if (wintun_dll) { FreeLibrary(wintun_dll); wintun_dll = nullptr; }
 }
 
-inline bool net_init(const std::string& ip_arg, const std::string& mask_arg, int mtu_val) {
+extern bool net_init(const std::string& ip_arg, const std::string& mask_arg, int mtu_val) {
     if (!load_wintun()) return false;
 
     GUID adapter_guid = { 0xdeadbeef, 0x1234, 0x5678, { 0x9a, 0xbc, 0xde, 0xf0, 0x11, 0x22, 0x33, 0x44 } };
