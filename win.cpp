@@ -165,7 +165,7 @@ inline void kiss_encode_and_tx(const uint8_t* pkt, size_t len) {
     modem_transmit_bytes(frame.data(), frame.size());
 }
 
-inline void net_cleanup() {
+extern void net_cleanup() {
     running = false;
     if (wintun_session) { WintunEndSession(wintun_session); wintun_session = nullptr; }
     if (wintun_adapter) { WintunCloseAdapter(wintun_adapter); wintun_adapter = nullptr; }

@@ -54,7 +54,7 @@ void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len);
 static int kiss_pipe[2] = {-1, -1};
 static std::thread audio_tx_thread;
 
-inline void net_cleanup() {
+extern void net_cleanup() {
     running = false;
     if (attached_if >= 0) { close_tap(attached_if); attached_if = -1; }
     if (kiss_pipe[0] >= 0) { close(kiss_pipe[0]); kiss_pipe[0] = -1; }

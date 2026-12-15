@@ -27,6 +27,8 @@ extern bool net_init(
     int mtu_val
 );
 
+extern void net_cleanup();
+
 void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
     // TODO: Modulate `kiss_bytes` into float audio samples and push to miniaudio TX buffer.
     // Loopback test for now:
