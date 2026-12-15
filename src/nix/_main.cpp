@@ -18,20 +18,20 @@
 #include <unistd.h>
 
 #include "src/nix/tncattach.cpp"
+#include "src/nix/audio/tx.cpp"
 
 // Hooks implemented in main.cpp
 extern std::atomic<bool> running;
 void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len);
 
 static int kiss_pipe[2] = {-1, -1};
-static std::thread audio_tx_thread;
 
 extern void net_cleanup() {
     running = false;
     if (attached_if >= 0) { close_tap(attached_if); attached_if = -1; }
     if (kiss_pipe[0] >= 0) { close(kiss_pipe[0]); kiss_pipe[0] = -1; }
     if (kiss_pipe[1] >= 0) { close(kiss_pipe[1]); kiss_pipe[1] = -1; }
-    if (audio_tx_thread.joinable()) audio_tx_thread.join();
+    audio::tx::stop();
 }
 
 extern bool net_init(const std::string& ip_arg, const std::string& mask_arg, int mtu_val) {
@@ -57,14 +57,7 @@ extern bool net_init(const std::string& ip_arg, const std::string& mask_arg, int
 }
 
 inline void net_run_loop() {
-    audio_tx_thread = std::thread([]() {
-        uint8_t kiss_out_buf[4096];
-        while (running) {
-            ssize_t n = read(kiss_pipe[1], kiss_out_buf, sizeof(kiss_out_buf));
-            if (n <= 0) break;
-            modem_transmit_bytes(kiss_out_buf, static_cast<size_t>(n));
-        }
-    });
+    audio::tx::start(kiss_pipe[1]);
 
     uint8_t tun_rx_buf[2048];
     while (running) {
