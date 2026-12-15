@@ -12,35 +12,25 @@
 #include "lib/argparse/argparse.hpp"
 
 #ifdef _WIN32
-    #include "src/win/_main.cpp"
-
-    extern bool net_init(
-        const std::string& ip_arg, 
-        const std::string& mask_arg, 
-        int mtu_val
-    );
-
-    extern void net_cleanup();
-    
+    #include "src/win/network/net.cpp"
 #else
     #include "src/nix/network/net.cpp"
-
-    constexpr auto net_init = &network::init;
-    constexpr auto on_demodulated_byte = &network::on_demodulated_byte;
-
-    inline void net_run_loop() {
-        running = true;
-        audio::tx::start(network::kiss_pipe[1]);
-        network::run();
-    }
-
-    inline void net_cleanup() {
-        running = false;
-        audio::tx::stop();
-        network::stop();
-    }
-
 #endif
+
+constexpr auto net_init = &network::init;
+constexpr auto on_demodulated_byte = &network::on_demodulated_byte;
+
+inline void net_run_loop() {
+    running = true;
+    audio::tx::start(network::kiss_pipe[1]);
+    network::run();
+}
+
+inline void net_cleanup() {
+    running = false;
+    audio::tx::stop();
+    network::stop();
+}
 
 using std::string;
 
