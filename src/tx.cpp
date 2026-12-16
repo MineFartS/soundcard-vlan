@@ -12,7 +12,6 @@
 #include "src/kiss/frame.hpp"
 #include "src/kiss/queue.hpp"
 
-namespace audio {
 namespace tx {
 
     kiss::Queue _queue(64);
@@ -26,7 +25,7 @@ namespace tx {
     void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
         // TODO: Modulate `kiss_bytes` into float audio samples and push to miniaudio TX buffer.
         for (size_t i = 0; i < len; ++i) {
-            net::iface::on_demodulated_byte(kiss_bytes[i]);
+            iface_::on_demodulated_byte(kiss_bytes[i]);
         }
     }
 
@@ -67,4 +66,4 @@ namespace tx {
         _tap_thread.join();
     }
     
-}}
+}

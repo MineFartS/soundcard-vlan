@@ -17,13 +17,11 @@
 #include <unistd.h>
 
 #include "lib/tncattach/tncattach.hpp"
-namespace tnc = tncattach;
 
 #include "src/kiss/frame.hpp"
 #include "src/kiss/queue.hpp"
 
-namespace net {
-namespace iface {
+namespace iface_ {
 
     // Stores the configured IPv4 address and subnet mask for the virtual interface.
     std::string ipaddr;
@@ -31,6 +29,7 @@ namespace iface {
 
     // Initializes the virtual TAP network interface.
     bool init() {
+        namespace tnc = tncattach;
 
         // Copy the configured IP address and netmask into tncattach's static C-string buffers.
         strncpy(tnc::ipv4_buf, ipaddr.c_str(), sizeof(tnc::ipv4_buf) - 1);
@@ -52,12 +51,12 @@ namespace iface {
 
     // Feeds a single incoming byte from the audio demodulator into the KISS frame reassembler.
     void on_demodulated_byte(uint8_t byte) {
-        tnc::kiss_serial_read(byte);
+        tncattach::kiss_serial_read(byte);
     }
 
     // Tears down the virtual network interface and closes both ends of the KISS IPC socket pair.
     void cleanup() {
-        tnc::cleanup();
+        tncattach::cleanup();
     }
 
-}}
+}

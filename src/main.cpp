@@ -13,12 +13,12 @@
 using std::string;
 
 // Directly include the network interface and audio transmission implementations.
-#include "src/net/iface.cpp"
-#include "src/audio/tx.cpp"
+#include "src/iface.cpp"
+#include "src/tx.cpp"
 
 // Stops the audio transmitter and tears down the virtual network interface.
 void cleanup(void) {
-    net::iface::cleanup();
+    iface_::cleanup();
 }
 
 // POSIX signal handler wrapper to ensure graceful resource cleanup before exiting.
@@ -59,19 +59,19 @@ int main(int argc, char** argv) {
     }
     
     // Apply the parsed IP address and netmask to the network interface configuration.
-    net::iface::ipaddr  = program.get<string>("--ip");
-    net::iface::netmask = program.get<string>("--netmask");
+    iface_::ipaddr  = program.get<string>("--ip");
+    iface_::netmask = program.get<string>("--netmask");
 
     // Register signal handlers to catch termination interrupts (Ctrl+C, kill) cleanly.
     std::signal(SIGINT, cleanup);
     std::signal(SIGTERM, cleanup);
 
     // Initialize the virtual network interface (e.g., TUN/TAP) and abort on failure.
-    if (!net::iface::init())
+    if (!iface_::init())
         return 1;
 
     // Start the audio transmission worker thread and enter the main network event loop.
-    audio::tx::run();
+    tx::run();
 
     // Perform standard cleanup if the main event loop exits normally.
     cleanup();
