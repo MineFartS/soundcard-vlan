@@ -2,7 +2,6 @@
 // Copyright (c) 2026 Phil Hunt <philiphuntiv@gmail.com>
 // SPDX-License-Identifier: MIT
 
-#include <atomic>
 #include <csignal>
 #include <cstdint>
 #include <cstdlib>
@@ -12,8 +11,6 @@
 #include "philh_myftp_biz/argparse.hpp"
 
 using std::string;
-
-std::atomic<bool> running{true};
 
 #include "src/net/iface.cpp"
 #include "src/audio/tx.cpp"
@@ -27,7 +24,6 @@ void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
 }
 
 void cleanup(void) {
-    running = false;
     audio::tx::stop();
     net::iface::cleanup();
 }
@@ -75,7 +71,6 @@ int main(int argc, char** argv) {
     if (!net::iface::init())
         return 1;
 
-    running = true;
     audio::tx::start(net::iface::kiss_pipe[1]);
     net::iface::run();
 

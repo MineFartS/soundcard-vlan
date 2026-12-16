@@ -60,7 +60,7 @@ namespace iface {
 
     void run() {
         uint8_t buf[2048];
-        while (running) {
+        while (true) {
             
             int n = read_input(buf, sizeof(buf));
             if (n <= 0) break;
