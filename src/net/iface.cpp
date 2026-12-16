@@ -49,27 +49,18 @@ namespace iface {
         return true;
     }
 
-    int read_input(uint8_t* buf, size_t len) {
-        ssize_t n = read(tnc::attached_if, buf, len);
-        return static_cast<int>(n);        
-    }
-
-    void write_output(uint8_t* buf, size_t len) {
-        tnc::kiss_write_frame(kiss_pipe[0], buf, len);
-    }
-
     void run() {
         uint8_t buf[2048];
         while (true) {
             
-            int n = read_input(buf, sizeof(buf));
+            ssize_t n = read(tnc::attached_if, buf, sizeof(buf));
             if (n <= 0) break;
             if (n < 24) continue;
 
             uint8_t ip_version = (buf[4] >> 4) & 0x0F;
             if (ip_version == 6) continue;
 
-            write_output(buf, n);
+            tnc::kiss_write_frame(kiss_pipe[0], buf, n);
 
         }
     }
