@@ -7,31 +7,37 @@
 #include <thread>
 #include <unistd.h>
 
-// Hooks implemented in main.cpp / modem
+// External callback implemented in main.cpp / modem to handle outgoing KISS byte chunks.
 void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len);
 
 namespace audio {
 namespace tx {
 
+    // Background worker thread dedicated to reading KISS frames and driving modem transmission.
     static std::thread _thread;
 
+    // Continuously reads KISS-encoded bytes from the IPC pipe and passes them to the modem transmitter.
     void run(int kiss_read_fd) {
         uint8_t kiss_out_buf[4096];
         while (true) {
+            // Block until KISS data arrives from the network thread; exit loop if the pipe closes or errors.
             ssize_t n = read(kiss_read_fd, kiss_out_buf, sizeof(kiss_out_buf));
             if (n <= 0) break;
+
+            // Forward the raw KISS byte buffer to the audio modulation / transmission handler.
             modem_transmit_bytes(kiss_out_buf, static_cast<size_t>(n));
         }
     }
 
+    // Spawns the background audio transmission thread listening on the provided pipe file descriptor.
     void start(int kiss_read_fd) {
         _thread = std::thread(run, kiss_read_fd);
     }
 
+    // Waits for the transmission worker thread to finish execution before shutting down.
     void stop() {
         if (_thread.joinable())
             _thread.join();
     }
     
 }}
-
