@@ -7,14 +7,20 @@
 #include <thread>
 #include <unistd.h>
 
-// External callback implemented in main.cpp / modem to handle outgoing KISS byte chunks.
-void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len);
-
 namespace audio {
 namespace tx {
 
     // Background worker thread dedicated to reading KISS frames and driving modem transmission.
     static std::thread _thread;
+
+    // Handles outgoing KISS-framed bytes from the virtual network interface.
+    // Currently runs in loopback mode by feeding bytes straight back into the demodulator.
+    void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
+        // TODO: Modulate `kiss_bytes` into float audio samples and push to miniaudio TX buffer.
+        for (size_t i = 0; i < len; ++i) {
+            net::iface::on_demodulated_byte(kiss_bytes[i]);
+        }
+    }
 
     // Continuously reads KISS-encoded bytes from the IPC pipe and passes them to the modem transmitter.
     void run(int kiss_read_fd) {
