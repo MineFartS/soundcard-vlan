@@ -29,8 +29,6 @@ namespace iface {
     std::string ipaddr;
     std::string netmask;
 
-    kiss::Queue tx_queue(64);
-
     // Initializes the virtual TAP network interface.
     bool init() {
 
@@ -50,26 +48,6 @@ namespace iface {
                 << " (netmask " << netmask << ", MTU " << tnc::mtu << ")\n";
         
         return true;
-    }
-
-    // Blocking loop that reads outgoing packets from TUN and moves KissFrames into the queue.
-    void run() {
-        uint8_t buf[2048];
-        while (true) {
-            
-            // Read a raw frame from the virtual TAP interface; exit on EOF/error or skip undersized packets.
-            ssize_t n = read(tnc::attached_if, buf, sizeof(buf));
-            if (n <= 0) break;
-            if (n < 24) continue;
-
-            // Inspect the IP version nibble (offset past the 4-byte TUN/TAP header) and drop IPv6 traffic.
-            uint8_t ip_version = (buf[4] >> 4) & 0x0F;
-            if (ip_version == 6) continue;
-
-            // Construct and move the KissFrame into the lock-free queue.
-            tx_queue.enqueue(kiss::Frame(buf, static_cast<size_t>(n)));
-
-        }
     }
 
     // Feeds a single incoming byte from the audio demodulator into the KISS frame reassembler.

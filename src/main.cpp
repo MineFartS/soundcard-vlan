@@ -18,7 +18,6 @@ using std::string;
 
 // Stops the audio transmitter and tears down the virtual network interface.
 void cleanup(void) {
-    audio::tx::stop();
     net::iface::cleanup();
 }
 
@@ -72,8 +71,7 @@ int main(int argc, char** argv) {
         return 1;
 
     // Start the audio transmission worker thread and enter the main network event loop.
-    audio::tx::start();
-    net::iface::run();
+    audio::tx::run();
 
     // Perform standard cleanup if the main event loop exits normally.
     cleanup();
