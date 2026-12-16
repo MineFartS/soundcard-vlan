@@ -16,17 +16,19 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#include "src/base/network/iface.hpp"
+extern "C" {
+    #include "lib/tncattach/tncattach.c"
+}
 
-#include "src/nix/network/tncattach.cpp"
-#include "src/nix/audio/tx.cpp"
+namespace net {
+namespace iface {
 
-class Iface : public _Iface { public:
-    using _Iface::_Iface;
+    std::string ipaddr;
+    std::string netmask;
 
     int kiss_pipe[2] = {-1, -1};
 
-    bool init() override {
+    bool init() {
 
         strncpy(ipv4_buf, ipaddr.c_str(), sizeof(ipv4_buf) - 1);
         strncpy(netmask_buf, netmask.c_str(), sizeof(netmask_buf) - 1);
@@ -39,7 +41,6 @@ class Iface : public _Iface { public:
         attached_if = open_tap();
         if (attached_if < 0) {
             std::cerr << "Failed to open TUN interface (did you run with sudo?)\n";
-            this->cleanup();
             return false;
         }
 
@@ -49,23 +50,39 @@ class Iface : public _Iface { public:
         return true;
     }
 
-    int read_input(uint8_t* buf, size_t len) override {
+    int read_input(uint8_t* buf, size_t len) {
         ssize_t n = read(attached_if, buf, len);
         return static_cast<int>(n);        
     }
 
-    void write_output(uint8_t* buf, size_t len) override {
+    void write_output(uint8_t* buf, size_t len) {
         kiss_write_frame(kiss_pipe[0], buf, len);
     }
 
-    void on_demodulated_byte(uint8_t byte) override {
+    void run() {
+        uint8_t buf[2048];
+        while (running) {
+            
+            int n = read_input(buf, sizeof(buf));
+            if (n <= 0) break;
+            if (n < 24) continue;
+
+            uint8_t ip_version = (buf[4] >> 4) & 0x0F;
+            if (ip_version == 6) continue;
+
+            write_output(buf, n);
+
+        }
+    }
+
+    void on_demodulated_byte(uint8_t byte) {
         kiss_serial_read(byte);
     }
 
-    void cleanup() override {
+    void cleanup() {
         if (attached_if >= 0) { close_tap(attached_if); attached_if = -1; }
         if (kiss_pipe[0] >= 0) { close(kiss_pipe[0]); kiss_pipe[0] = -1; }
         if (kiss_pipe[1] >= 0) { close(kiss_pipe[1]); kiss_pipe[1] = -1; }
     }
 
-};
+}}

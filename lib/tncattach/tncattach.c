@@ -2,8 +2,12 @@
 // Copyright (c) 2026 Phil Hunt <philiphuntiv@gmail.com>
 // SPDX-License-Identifier: MIT
 
+#include <linux/if_tun.h>
+#include <net/if.h>
+
 #include "lib/tncattach/Constants.h"
 #include "lib/tncattach/KISS.c"
+#include "lib/tncattach/TAP.c"
 
 bool verbose = true;
 bool daemonize = false;
@@ -17,6 +21,8 @@ bool noup = false;
 int device_type = IF_TUN;
 int attached_if = -1;
 int mtu = 576;
+
+char if_name[IFNAMSIZ] = {0};
 
 char ipv4_buf[64] = {0};
 char netmask_buf[64] = {0};

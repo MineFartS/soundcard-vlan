@@ -11,30 +11,25 @@
 
 #include "lib/argparse/argparse.hpp"
 
-#ifdef _WIN32
-    #include "src/win/network/iface.cpp"
-#else
-    #include "src/nix/network/iface.cpp"
-#endif
-
 using std::string;
 
-Iface *iface = nullptr;
-
 std::atomic<bool> running{true};
+
+#include "src/net/iface.cpp"
+#include "src/audio/tx.cpp"
 
 void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
     // TODO: Modulate `kiss_bytes` into float audio samples and push to miniaudio TX buffer.
     // Loopback test for now:
     for (size_t i = 0; i < len; ++i) {
-        iface->on_demodulated_byte(kiss_bytes[i]);
+        net::iface::on_demodulated_byte(kiss_bytes[i]);
     }
 }
 
 void cleanup(void) {
     running = false;
     audio::tx::stop();
-    iface->cleanup();
+    net::iface::cleanup();
 }
 
 void cleanup(int) {
@@ -64,20 +59,18 @@ int main(int argc, char** argv) {
         return 1;
     }
     
-    iface = new Iface(
-        program.get<string>("--ip"),
-        program.get<string>("--netmask")
-    );
+    net::iface::ipaddr  = program.get<string>("--ip");
+    net::iface::netmask = program.get<string>("--netmask");
 
     std::signal(SIGINT, cleanup);
     std::signal(SIGTERM, cleanup);
 
-    if (!iface->init())
+    if (!net::iface::init())
         return 1;
 
     running = true;
-    audio::tx::start(iface->kiss_pipe[1]);
-    iface->run();
+    audio::tx::start(net::iface::kiss_pipe[1]);
+    net::iface::run();
 
     cleanup();
 
