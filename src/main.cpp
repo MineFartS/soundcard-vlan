@@ -9,7 +9,7 @@
 #include <iostream>
 #include <string>
 
-#include "lib/argparse/argparse.hpp"
+#include "philh_myftp_biz/argparse.hpp"
 
 using std::string;
 
@@ -38,20 +38,27 @@ void cleanup(int) {
 }
 
 int main(int argc, char** argv) {
-    argparse::ArgumentParser program("soundcard-vlan", "0.1.0");
 
-    program.add_argument("-i", "--ip")
-        .default_value(string("10.93.0.1"))
-        .help("IPv4 address for the virtual interface");
+    ArgumentParser program("soundcard-vlan", "0.1.0");
 
-    program.add_argument("-n", "--netmask")
-        .default_value(string("255.255.255.0"))
-        .help("IPv4 subnet mask");
+    program.add_argument<string>(
+        "ip",
+        "10.93.0.1",
+        "IPv4 address for the virtual interface"
+    );
 
-    program.add_argument("-d", "--device")
-        .default_value(string("default"))
-        .help("Audio input/output device name or index");
+    program.add_argument<string>(
+        "netmask",
+        "255.255.255.0",
+        "IPv4 subnet mask"
+    );
 
+    program.add_argument<string>(
+        "device",
+        "default",
+        "Audio input/output device name or index"
+    );
+    
     try {
         program.parse_args(argc, argv);
     } catch (const std::exception& err) {
