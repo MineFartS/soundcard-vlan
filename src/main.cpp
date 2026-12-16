@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
         return 1;
 
     // Start the audio transmission worker thread and enter the main network event loop.
-    audio::tx::start(net::iface::kiss_pipe[1]);
+    audio::tx::start();
     net::iface::run();
 
     // Perform standard cleanup if the main event loop exits normally.

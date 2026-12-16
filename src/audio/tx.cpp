@@ -7,6 +7,8 @@
 #include <thread>
 #include <unistd.h>
 
+#include "src/kiss/frame.hpp"
+
 namespace audio {
 namespace tx {
 
@@ -22,28 +24,38 @@ namespace tx {
         }
     }
 
-    // Continuously reads KISS-encoded bytes from the IPC pipe and passes them to the modem transmitter.
-    void run(int kiss_read_fd) {
-        uint8_t kiss_out_buf[4096];
+    // Continuously waits for KISS frames and passes them to the modem transmitter.
+    void run() {
+        kiss::Frame frame;
         while (true) {
-            // Block until KISS data arrives from the network thread; exit loop if the pipe closes or errors.
-            ssize_t n = read(kiss_read_fd, kiss_out_buf, sizeof(kiss_out_buf));
-            if (n <= 0) break;
 
-            // Forward the raw KISS byte buffer to the audio modulation / transmission handler.
-            modem_transmit_bytes(kiss_out_buf, static_cast<size_t>(n));
+            // Block indefinitely until a KissFrame is enqueued.
+            net::iface::tx_queue.wait_dequeue(frame);
+
+            // An empty frame acts as the shutdown signal from stop().
+            if (frame.empty()) break;
+
+            modem_transmit_bytes(frame.data(), frame.size());
+
         }
     }
 
     // Spawns the background audio transmission thread listening on the provided pipe file descriptor.
-    void start(int kiss_read_fd) {
-        _thread = std::thread(run, kiss_read_fd);
+    void start() {
+        _thread = std::thread(run);
+    }
+
+    // Waits for the transmission worker thread to finish
+    void join() {
+        if (_thread.joinable())
+            _thread.join();
     }
 
     // Waits for the transmission worker thread to finish execution before shutting down.
     void stop() {
-        if (_thread.joinable())
-            _thread.join();
+        // Push an empty sentinel frame to unblock wait_dequeue() immediately.
+        net::iface::tx_queue.enqueue(kiss::Frame{});
+        join();
     }
     
 }}

@@ -19,6 +19,9 @@
 #include "lib/tncattach/tncattach.hpp"
 namespace tnc = tncattach;
 
+#include "src/kiss/frame.hpp"
+#include "src/kiss/queue.hpp"
+
 namespace net {
 namespace iface {
 
@@ -26,21 +29,14 @@ namespace iface {
     std::string ipaddr;
     std::string netmask;
 
-    // Bidirectional UNIX socket pair used to pass KISS-framed data between network and audio threads.
-    int kiss_pipe[2] = {-1, -1};
+    kiss::Queue tx_queue(64);
 
-    // Initializes the KISS IPC pipe and brings up the virtual TAP network interface.
+    // Initializes the virtual TAP network interface.
     bool init() {
 
         // Copy the configured IP address and netmask into tncattach's static C-string buffers.
         strncpy(tnc::ipv4_buf, ipaddr.c_str(), sizeof(tnc::ipv4_buf) - 1);
         strncpy(tnc::netmask_buf, netmask.c_str(), sizeof(tnc::netmask_buf) - 1);
-
-        // Create an unnamed UNIX domain socket pair to act as a serial-like KISS byte stream.
-        if (socketpair(AF_UNIX, SOCK_STREAM, 0, kiss_pipe) != 0) {
-            perror("socketpair");
-            return false;
-        }
 
         // Open and configure the kernel TAP device (requires root / CAP_NET_ADMIN privileges).
         tnc::attached_if = tnc::open_tap();
@@ -56,7 +52,7 @@ namespace iface {
         return true;
     }
 
-    // Blocking loop that reads outgoing packets from the TAP device and forwards them as KISS frames.
+    // Blocking loop that reads outgoing packets from TUN and moves KissFrames into the queue.
     void run() {
         uint8_t buf[2048];
         while (true) {
@@ -70,8 +66,8 @@ namespace iface {
             uint8_t ip_version = (buf[4] >> 4) & 0x0F;
             if (ip_version == 6) continue;
 
-            // Encapsulate the IPv4 frame into KISS format and write it into the IPC pipe for transmission.
-            tnc::kiss_write_frame(kiss_pipe[0], buf, n);
+            // Construct and move the KissFrame into the lock-free queue.
+            tx_queue.enqueue(kiss::Frame(buf, static_cast<size_t>(n)));
 
         }
     }
@@ -84,8 +80,6 @@ namespace iface {
     // Tears down the virtual network interface and closes both ends of the KISS IPC socket pair.
     void cleanup() {
         tnc::cleanup();
-        if (kiss_pipe[0] >= 0) { close(kiss_pipe[0]); kiss_pipe[0] = -1; }
-        if (kiss_pipe[1] >= 0) { close(kiss_pipe[1]); kiss_pipe[1] = -1; }
     }
 
 }}
