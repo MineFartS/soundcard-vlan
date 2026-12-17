@@ -16,10 +16,6 @@ namespace tx {
 
     kiss::Queue _queue(64);
 
-    // Background worker thread dedicated to reading KISS frames and driving modem transmission.
-    static std::thread _spk_thread;
-    static std::thread _tap_thread;
-
     // Handles outgoing KISS-framed bytes from the virtual network interface.
     // Currently runs in loopback mode by feeding bytes straight back into the demodulator.
     void modem_transmit_bytes(const uint8_t* kiss_bytes, size_t len) {
@@ -60,10 +56,11 @@ namespace tx {
 
     // Spawns the background audio transmission thread listening on the provided pipe file descriptor.
     void run() {
-        _spk_thread = std::thread(run_spk);
-        _tap_thread = std::thread(run_tap);
-        _spk_thread.join();
-        _tap_thread.join();
+        using std::thread;
+        thread spk = std::thread(run_spk);
+        thread tap = std::thread(run_tap);
+        spk.join();
+        tap.join();
     }
     
 }
