@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <thread>
+#include <iostream>
 #include <unistd.h>
 
 #include "lib/tncattach/tncattach.hpp"
@@ -28,7 +29,7 @@ namespace tx {
             
             const uint8_t* kiss_bytes = frame.data();
             for (size_t i = 0; i < frame.size(); ++i) {
-                iface_::on_demodulated_byte(kiss_bytes[i]);
+                std::cout << kiss_bytes[i];
             }
 
         }

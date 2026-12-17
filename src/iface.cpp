@@ -49,11 +49,6 @@ namespace iface_ {
         return true;
     }
 
-    // Feeds a single incoming byte from the audio demodulator into the KISS frame reassembler.
-    void on_demodulated_byte(uint8_t byte) {
-        tncattach::kiss_serial_read(byte);
-    }
-
     // Tears down the virtual network interface and closes both ends of the KISS IPC socket pair.
     void cleanup() {
         tncattach::cleanup();
