@@ -28,7 +28,7 @@ namespace iface_ {
     std::string netmask;
 
     // Initializes the virtual TAP network interface.
-    bool init() {
+    void init() {
         namespace tnc = tncattach;
 
         // Copy the configured IP address and netmask into tncattach's static C-string buffers.
@@ -39,14 +39,13 @@ namespace iface_ {
         tnc::attached_if = tnc::open_tap();
         if (tnc::attached_if < 0) {
             std::cerr << "Failed to open TUN interface (did you run with sudo?)\n";
-            return false;
+            return;
         }
 
         // Log the active interface network configuration to standard output.
         std::cout << "Interface up at " << ipaddr
                 << " (netmask " << netmask << ", MTU " << tnc::mtu << ")\n";
         
-        return true;
     }
 
     // Tears down the virtual network interface and closes both ends of the KISS IPC socket pair.

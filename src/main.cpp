@@ -52,19 +52,16 @@ int main(int argc, char** argv) {
         return 1;
     }
     
-    // Apply the parsed IP address and netmask to the network interface configuration.
-    iface_::ipaddr  = program.get<string>("--ip");
-    iface_::netmask = program.get<string>("--netmask");
-
     // Register signal handlers to catch termination interrupts (Ctrl+C, kill) cleanly.
     std::signal(SIGINT, cleanup);
     std::signal(SIGTERM, cleanup);
+    
+    // Initialize the virtual network interface
+    iface_::ipaddr  = program.get<string>("--ip");
+    iface_::netmask = program.get<string>("--netmask");
+    iface_::init();
 
-    // Initialize the virtual network interface (e.g., TUN/TAP) and abort on failure.
-    if (!iface_::init())
-        return 1;
-
-    // Start the audio transmission worker thread and enter the main network event loop.
+    // Start the audio transmission worker
     tx::run();
 
     // Perform standard cleanup if the main event loop exits normally.
