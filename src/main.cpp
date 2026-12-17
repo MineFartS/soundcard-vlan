@@ -32,23 +32,17 @@ int main(int argc, char** argv) {
     ArgumentParser program("soundcard-vlan", "0.1.0");
 
     // Register optional CLI flags for the virtual IP, subnet mask, and target audio device.
-    program.add_argument<string>(
-        "ip",
-        "10.93.0.1",
-        "IPv4 address for the virtual interface"
-    );
+    program.add_argument("-i", "--ip")
+        .default_value(string("10.93.0.1"))
+        .help("IPv4 address for the virtual interface");
 
-    program.add_argument<string>(
-        "netmask",
-        "255.255.255.0",
-        "IPv4 subnet mask"
-    );
+    program.add_argument("-n", "--netmask")
+        .default_value(string("255.255.255.0"))
+        .help("IPv4 subnet mask");
 
-    program.add_argument<string>(
-        "device",
-        "default",
-        "Audio input/output device name or index"
-    );
+    program.add_argument("-d", "--device")
+        .default_value(string("default"))
+        .help("Audio input/output device name or index");
     
     // Parse command-line arguments; print usage help and exit if validation fails.
     try {
