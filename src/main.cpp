@@ -62,6 +62,7 @@ int main(int argc, char** argv) {
     iface_::init();
 
     // Start the audio transmission worker
+    tx::device = program.get<string>("--device");
     tx::run();
 
     // Perform standard cleanup if the main event loop exits normally.

@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <thread>
+#include <string>
 #include <iostream>
 #include <unistd.h>
 
@@ -14,6 +15,8 @@
 #include "src/kiss/queue.hpp"
 
 namespace tx {
+
+    std::string device;
 
     kiss::Queue _queue(64);
 
