@@ -7,10 +7,9 @@
 [submodule "lib/tncattach"]
 	path = lib/tncattach
 	url = https://github.com/MineFartsEmbed/tncattach
-[submodule "lib/direwolf"]
-	path = lib/direwolf
-	url = https://github.com/MineFartsEmbed/DireWolf
-	branch = src
 [submodule "lib/miniaudio"]
 	path = lib/miniaudio
 	url = https://github.com/MineFartsEmbed/miniaudio
+[submodule "lib/libmodem"]
+	path = lib/libmodem
+	url = https://github.com/MineFartsEmbed/libmodem

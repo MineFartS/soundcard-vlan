@@ -10,12 +10,9 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+#include "lib/libmodem/formatter.h"
 #include "lib/tncattach/tncattach.hpp"
 #include "src/kiss/types.hpp"
-
-extern "C" {
-    #include "lib/direwolf/kiss_frame.h"
-}
 
 namespace kiss {
 class Frame { public:
@@ -64,25 +61,20 @@ class Frame { public:
         return buffer_.empty();
     }
 
+    // Unwraps KISS framing and returns the raw AX.25 frame bytes (without FCS).
     AX25 ax25() const {
-        if (size() < 3) return {}; // Need at least FEND + cmd + FEND
-
-        AX25 out(size()); // Dire Wolf guarantees output <= input length
-        
-        // kiss_unwrap strips FENDs and unescapes FESC, returning byte count
-        int unwrapped_len = kiss_unwrap(
-            const_cast<unsigned char*>(data()), 
-            static_cast<int>(size()), 
-            out.data()
-        );
-
-        // Must have at least 1 command byte + AX.25 data, and command must be Data (0x00)
-        if (unwrapped_len <= 1 || (out[0] & 0x0F) != 0x00) {
+        libmodem::kiss::decoder decoder;
+        if (!decoder.decode(buffer_.begin(), buffer_.end())) {
             return {};
         }
 
-        // Drop the leading KISS command byte (out[0]) and trim to actual AX.25 length
-        return AX25(out.begin() + 1, out.begin() + unwrapped_len);
+        for (const auto& f : decoder.frames()) {
+            // Lower nibble 0x00 = Data Frame (ignores port nibble in upper 4 bits)
+            if ((f.command_byte & 0x0F) == static_cast<uint8_t>(libmodem::kiss::command::data_frame)) {
+                return AX25(f.data.begin(), f.data.end());
+            }
+        }
+        return {};
     }
     
 };
