@@ -11,7 +11,8 @@
 
 namespace kiss {
 
-    using Queue = moodycamel::BlockingReaderWriterQueue<Frame>;
+    struct Frame;
+    using Queue = moodycamel::BlockingReaderWriterQueue<Frame*>;
 
     using AX25 = std::vector<uint8_t>;
 

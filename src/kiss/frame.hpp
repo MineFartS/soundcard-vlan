@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include "lib/tncattach/tncattach.hpp"
+#include "src/kiss/types.hpp"
 
 extern "C" {
     #include "lib/direwolf/kiss_frame.h"
