@@ -1,5 +1,5 @@
 [submodule "philh_myftp_biz"]
-	path = philh_myftp_biz
+	path = lib/philh_myftp_biz
 	url = https://github.com/philh-myftp-biz/C--Package/
 [submodule "lib/readerwriterqueue"]
 	path = lib/readerwriterqueue
