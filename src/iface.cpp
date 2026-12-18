@@ -37,10 +37,6 @@ namespace iface_ {
 
         // Open and configure the kernel TAP device (requires root / CAP_NET_ADMIN privileges).
         tnc::attached_if = tnc::open_tap();
-        if (tnc::attached_if < 0) {
-            std::cerr << "Failed to open TUN interface (did you run with sudo?)\n";
-            return;
-        }
 
         // Log the active interface network configuration to standard output.
         std::cout << "Interface up at " << ipaddr
