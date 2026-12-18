@@ -3,6 +3,8 @@ set -e
 
 clear
 
+git submodule update --init
+
 pushd "$(dirname -- "${BASH_SOURCE[0]}")" > /dev/null
 trap 'popd > /dev/null' EXIT
 
