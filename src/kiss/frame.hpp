@@ -6,12 +6,10 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <vector>
-#include <sys/mman.h>
-#include <unistd.h>
 
 #include "lib/libmodem/formatter.h"
-#include "lib/tncattach/tncattach.hpp"
 #include "src/kiss/types.hpp"
 
 namespace kiss {
@@ -23,27 +21,18 @@ class Frame { public:
     Frame() = default;
 
     // Encodes raw packet bytes into a KISS-escaped frame upon construction.
-    Frame(uint8_t* raw_data, size_t len) {
+    Frame(const uint8_t* raw_data, size_t len) {
+        if (!raw_data || len == 0) return;
 
-        // Create an anonymous in-memory file descriptor (Linux 3.17+).
-        int mem_fd = memfd_create("kiss_frame", MFD_CLOEXEC);
-        if (mem_fd < 0) return;
+        // Reserve worst-case size (every byte escaped + 2 FENDs + 1 command byte)
+        buffer_.reserve(len * 2 + 3);
 
-        // Force tncattach's encoder to write the KISS-framed bytes into our RAM buffer.
-        tncattach::kiss_write_frame(mem_fd, raw_data, len);
-
-        // Query the written byte count, rewind to start, and read the bytes into our vector.
-        off_t frame_size = lseek(mem_fd, 0, SEEK_END);
-        if (frame_size > 0) {
-            buffer_.resize(static_cast<size_t>(frame_size));
-            lseek(mem_fd, 0, SEEK_SET);
-            ssize_t r = ::read(mem_fd, buffer_.data(), buffer_.size());
-            if (r < 0) buffer_.clear();
-        }
-
-        // Close the temporary memfd to free the RAM immediately.
-        close(mem_fd);
-
+        libmodem::kiss::encode(
+            static_cast<uint8_t>(libmodem::kiss::command::data_frame),
+            raw_data,
+            raw_data + len,
+            std::back_inserter(buffer_)
+        );
     }
 
     // Returns a pointer to the encoded KISS frame bytes.
