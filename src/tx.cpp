@@ -4,6 +4,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
+#include <memory>
 #include <thread>
 #include <string>
 #include <iostream>
@@ -22,7 +24,7 @@ namespace tx {
 
     // Continuously waits for KISS frames and passes them to the modem transmitter.
     void run_spk() {
-        kiss::Frame frame;
+        kiss::Frame_ptr frame;
         while (true) {
 
             // Block indefinitely until a KissFrame is enqueued.
@@ -30,8 +32,8 @@ namespace tx {
 
             // TODO: Modulate `kiss_bytes` into float audio samples
             
-            const uint8_t* kiss_bytes = frame.data();
-            for (size_t i = 0; i < frame.size(); ++i) {
+            const uint8_t* kiss_bytes = frame->data();
+            for (size_t i = 0; i < frame->size(); ++i) {
                 std::cout << kiss_bytes[i];
             }
 
@@ -47,9 +49,10 @@ namespace tx {
             ssize_t n = read(tncattach::attached_if, buf, sizeof(buf));
             if (n <= 0) break;
             if (n < 24) continue;
-
+            
             // Construct and move the KissFrame into the lock-free queue.
-            _queue.enqueue(kiss::Frame(buf, static_cast<size_t>(n)));
+            kiss::Frame_ptr frame = std::make_unique<kiss::Frame>(buf, static_cast<size_t>(n));
+            _queue.enqueue(std::move(frame));
 
         }
     }

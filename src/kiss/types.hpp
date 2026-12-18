@@ -6,13 +6,16 @@
 
 #include <cstdint>
 #include <vector>
+#include <memory>
 
 #include "lib/readerwriterqueue/readerwriterqueue.h"
 
 namespace kiss {
 
     struct Frame;
-    using Queue = moodycamel::BlockingReaderWriterQueue<Frame*>;
+    using Frame_ptr = std::unique_ptr<Frame>;
+
+    using Queue = moodycamel::BlockingReaderWriterQueue<Frame_ptr>;
 
     using AX25 = std::vector<uint8_t>;
 
