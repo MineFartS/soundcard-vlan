@@ -1,3 +1,16 @@
 [submodule "philh_myftp_biz"]
 	path = philh_myftp_biz
 	url = https://github.com/philh-myftp-biz/C--Package/
+[submodule "lib/readerwriterqueue"]
+	path = lib/readerwriterqueue
+	url = https://github.com/MineFartsEmbed/readerwriterqueue
+[submodule "lib/tncattach"]
+	path = lib/tncattach
+	url = https://github.com/MineFartsEmbed/tncattach
+[submodule "lib/direwolf"]
+	path = lib/direwolf
+	url = https://github.com/MineFartsEmbed/DireWolf
+	branch = src
+[submodule "lib/miniaudio"]
+	path = lib/miniaudio
+	url = https://github.com/MineFartsEmbed/miniaudio
