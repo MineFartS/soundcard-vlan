@@ -13,12 +13,14 @@
 using std::string;
 
 // Directly include the network interface and audio transmission implementations.
+#include "src/audio/card.hpp"
 #include "src/iface.cpp"
 #include "src/tx.cpp"
 
 // Stops the audio transmitter and tears down the virtual network interface.
 void cleanup(void) {
     iface_::cleanup();
+    audio::cleanup();
 }
 
 // POSIX signal handler wrapper to ensure graceful resource cleanup before exiting.
@@ -56,6 +58,7 @@ int main(int argc, char** argv) {
     // Initialize the virtual network interface
     iface_::ipaddr = "10.93.0." + program.get<string>("--id");
     iface_::init();
+    audio::init();
 
     // Start the audio transmission worker
     tx::device = program.get<string>("--device");

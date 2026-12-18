@@ -8,15 +8,20 @@
 #include <memory>
 #include <thread>
 #include <string>
+#include <chrono>
 #include <iostream>
 #include <unistd.h>
 
 #include "lib/tncattach/tncattach.hpp"
 
+#include "src/audio/card.hpp"
+#include "src/audio/pcm16.hpp"
 #include "src/kiss/frame.hpp"
 #include "src/kiss/types.hpp"
 
 namespace tx {
+
+    using namespace std::chrono_literals;
 
     std::string device;
 
@@ -30,12 +35,14 @@ namespace tx {
             // Block indefinitely until a KissFrame is enqueued.
             _queue.wait_dequeue(frame);
 
-            // TODO: Modulate `kiss_bytes` into float audio samples
-            
-            const uint8_t* kiss_bytes = frame->data();
-            for (size_t i = 0; i < frame->size(); ++i) {
-                std::cout << kiss_bytes[i];
-            }
+            // Strip KISS framing (FEND/FESC/command byte) to extract the raw AX.25 payload.
+            kiss::AX25 _ax25 = frame->ax25();
+
+            // Append CRC-16 FCS, bit-stuff into an HDLC bitstream, and modulate into 1200/2200 Hz AFSK PCM samples.
+            audio::PCM16 _pcm16 = audio::pcm16(_ax25);
+
+            // Stream the modulated audio samples to the soundcard and block until playback finishes.
+            audio::play(_pcm16);
 
         }
     }
