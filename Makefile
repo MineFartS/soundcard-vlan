@@ -10,7 +10,7 @@ all: soundcard-vlan
 
 soundcard-vlan: src/main.cpp
 	g++ \
-	-std=c++17 -O2 \
+	-std=c++20 -O2 \
 	-Wall -Wextra -Wno-unknown-pragmas \
 	-I. $< -o $@ -ldl -lpthread -lm
 
