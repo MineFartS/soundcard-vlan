@@ -32,8 +32,8 @@ namespace iface_ {
         namespace tnc = tncattach;
 
         // Copy the configured IP address and netmask into tncattach's static C-string buffers.
-        strncpy(tnc::ipv4_buf, ipaddr.c_str(), sizeof(tnc::ipv4_buf) - 1);
-        strncpy(tnc::netmask_buf, netmask.c_str(), sizeof(tnc::netmask_buf) - 1);
+        tnc::ipv4_addr = ipaddr.data();
+        tnc::netmask   = netmask.data();
 
         // Open and configure the kernel TAP device (requires root / CAP_NET_ADMIN privileges).
         tnc::attached_if = tnc::open_tap();
