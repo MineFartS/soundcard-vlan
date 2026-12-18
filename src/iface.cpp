@@ -25,7 +25,7 @@ namespace iface_ {
 
     // Stores the configured IPv4 address and subnet mask for the virtual interface.
     std::string ipaddr;
-    std::string netmask;
+    std::string netmask = "255.255.255.0";
 
     // Initializes the virtual TAP network interface.
     void init() {

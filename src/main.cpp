@@ -28,6 +28,7 @@ void cleanup(int) {
 }
 
 int main(int argc, char** argv) {
+
     // Initialize the CLI argument parser with the application name and version.
     ArgumentParser program("soundcard-vlan", "0.1.0");
 
@@ -35,10 +36,6 @@ int main(int argc, char** argv) {
     program.add_argument("-i", "--ip")
         .default_value(string("10.93.0.1"))
         .help("IPv4 address for the virtual interface");
-
-    program.add_argument("-n", "--netmask")
-        .default_value(string("255.255.255.0"))
-        .help("IPv4 subnet mask");
 
     program.add_argument("-d", "--device")
         .default_value(string("default"))
@@ -58,7 +55,6 @@ int main(int argc, char** argv) {
     
     // Initialize the virtual network interface
     iface_::ipaddr  = program.get<string>("--ip");
-    iface_::netmask = program.get<string>("--netmask");
     iface_::init();
 
     // Start the audio transmission worker
