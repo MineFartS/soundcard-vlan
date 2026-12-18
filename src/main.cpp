@@ -33,9 +33,9 @@ int main(int argc, char** argv) {
     ArgumentParser program("soundcard-vlan", "0.1.0");
 
     // Register optional CLI flags for the virtual IP, subnet mask, and target audio device.
-    program.add_argument("-i", "--ip")
-        .default_value(string("10.93.0.1"))
-        .help("IPv4 address for the virtual interface");
+    program.add_argument("-i", "--id")
+        .default_value(string("1"))
+        .help("Host ID of IPv4 address for the virtual interface (10.93.0.X)");
 
     program.add_argument("-d", "--device")
         .default_value(string("default"))
@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
     std::signal(SIGTERM, cleanup);
     
     // Initialize the virtual network interface
-    iface_::ipaddr  = program.get<string>("--ip");
+    iface_::ipaddr = "10.93.0." + program.get<string>("--id");
     iface_::init();
 
     // Start the audio transmission worker
