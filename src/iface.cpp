@@ -39,7 +39,7 @@ namespace iface_ {
         tnc::attached_if = tnc::open_tap();
 
         // Log the active interface network configuration to standard output.
-        std::cout << "Interface up at " << ipaddr
+        std::cout << "Interface " << tnc::if_name << " up at " << ipaddr
                 << " (netmask " << netmask << ", MTU " << tnc::mtu << ")\n";
         
     }
