@@ -4,10 +4,15 @@
 
 #pragma once
 
+#include <cstdint>
+#include <vector>
+
 #include "lib/readerwriterqueue/readerwriterqueue.h"
 
 namespace kiss {
 
     using Queue = moodycamel::BlockingReaderWriterQueue<Frame>;
+
+    using AX25 = std::vector<uint8_t>;
 
 }

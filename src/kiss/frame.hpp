@@ -12,6 +12,10 @@
 
 #include "lib/tncattach/tncattach.hpp"
 
+extern "C" {
+    #include "lib/direwolf/kiss_frame.h"
+}
+
 namespace kiss {
 class Frame { public:
 
@@ -57,6 +61,27 @@ class Frame { public:
     // Returns true if no frame data is currently stored.
     bool empty() const {
         return buffer_.empty();
+    }
+
+    AX25 ax25() const {
+        if (size() < 3) return {}; // Need at least FEND + cmd + FEND
+
+        AX25 out(size()); // Dire Wolf guarantees output <= input length
+        
+        // kiss_unwrap strips FENDs and unescapes FESC, returning byte count
+        int unwrapped_len = kiss_unwrap(
+            const_cast<unsigned char*>(data()), 
+            static_cast<int>(size()), 
+            out.data()
+        );
+
+        // Must have at least 1 command byte + AX.25 data, and command must be Data (0x00)
+        if (unwrapped_len <= 1 || (out[0] & 0x0F) != 0x00) {
+            return {};
+        }
+
+        // Drop the leading KISS command byte (out[0]) and trim to actual AX.25 length
+        return AX25(out.begin() + 1, out.begin() + unwrapped_len);
     }
     
 };
