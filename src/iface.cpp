@@ -19,7 +19,7 @@
 #include "lib/tncattach/tncattach.hpp"
 
 #include "src/kiss/frame.hpp"
-#include "src/kiss/queue.hpp"
+#include "src/kiss/types.hpp"
 
 namespace iface_ {
 
