@@ -13,7 +13,7 @@ apt_install() {
 apt_install make
 apt_install g++
 
-git submodule update --init
+git submodule update --init --recursive
 
 pushd "$(dirname -- "${BASH_SOURCE[0]}")" > /dev/null
 trap 'popd > /dev/null' EXIT
