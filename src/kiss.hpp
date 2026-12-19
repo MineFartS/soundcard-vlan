@@ -14,9 +14,7 @@
 
 namespace kiss {
 
-    class Frame { public:
-
-        std::vector<uint8_t> buffer_;
+    class Frame : public std::vector<uint8_t> { public:
 
         // Default constructor creates an empty frame.
         Frame() = default;
@@ -26,35 +24,20 @@ namespace kiss {
             if (!raw_data || len == 0) return;
 
             // Reserve worst-case size (every byte escaped + 2 FENDs + 1 command byte)
-            buffer_.reserve(len * 2 + 3);
+            reserve(len * 2 + 3);
 
             libmodem::kiss::encode(
                 static_cast<uint8_t>(libmodem::kiss::command::data_frame),
                 raw_data,
                 raw_data + len,
-                std::back_inserter(buffer_)
+                std::back_inserter(*this)
             );
-        }
-
-        // Returns a pointer to the encoded KISS frame bytes.
-        const uint8_t* data() const {
-            return buffer_.data();
-        }
-
-        // Returns the total byte length of the encoded KISS frame.
-        size_t size() const {
-            return buffer_.size();
-        }
-
-        // Returns true if no frame data is currently stored.
-        bool empty() const {
-            return buffer_.empty();
         }
 
         // Unwraps KISS framing and returns the raw AX.25 frame bytes (without FCS).
         ax25::Frame ax25() const {
             libmodem::kiss::decoder decoder;
-            if (!decoder.decode(buffer_.begin(), buffer_.end())) {
+            if (!decoder.decode(begin(), end())) {
                 return {};
             }
 
