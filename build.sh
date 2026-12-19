@@ -21,5 +21,7 @@ trap 'popd > /dev/null' EXIT
 rm -f soundcard-vlan
 make
 
-sudo ./soundcard-vlan "$@"
+sudo setcap cap_net_admin+ep ./soundcard-vlan
+
+./soundcard-vlan "$@"
 
