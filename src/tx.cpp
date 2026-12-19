@@ -52,10 +52,9 @@ namespace tx {
         uint8_t buf[2048];
         while (true) {
  
-            // Read a raw frame from the virtual TAP interface; exit on EOF/error or skip undersized packets.
+            // Read a raw frame from the virtual TAP interface; exit on EOF/error.
             ssize_t n = read(tncattach::attached_if, buf, sizeof(buf));
             if (n <= 0) break;
-            if (n < 24) continue;
             
             // Construct and move the KissFrame into the lock-free queue.
             kiss::Frame_ptr frame = std::make_unique<kiss::Frame>(buf, static_cast<size_t>(n));
