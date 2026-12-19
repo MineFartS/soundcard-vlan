@@ -9,7 +9,9 @@
 #include <thread>
 #include <string>
 #include <chrono>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <unistd.h>
 
 #include "lib/tncattach/tncattach.hpp"
@@ -33,18 +35,24 @@ namespace tx {
             // Block indefinitely until a KissFrame is enqueued.
             _queue.wait_dequeue(frame);
 
-            // Log the byte count and hex dump of the outgoing KISS-encoded frame.
-            std::cout << "TX (" << frame->size() << " bytes): ";
-            for (size_t i = 0; i < frame->size(); ++i) {
-                std::printf("%02X ", frame->data()[i]);
-            }
-            std::cout << "\n" << std::flush;
-
             // Strip KISS framing (FEND/FESC/command byte) to extract the raw AX.25 payload.
             kiss::AX25 _ax25 = frame->ax25();
 
             // Append CRC-16 FCS, bit-stuff into an HDLC bitstream, and modulate into 1200/2200 Hz AFSK PCM samples.
             audio::PCM16 _pcm16 = audio::pcm16(_ax25);
+
+            // Format a single diagnostic line showing pipeline sizes, playback duration, and full KISS hex dump.
+            const double duration_ms = (static_cast<double>(_pcm16.size()) / audio::SAMPLE_RATE) * 1000.0;
+            std::ostringstream oss;
+            oss << "[TX] KISS=" << frame->size() << "B"
+                << " | AX25=" << _ax25.size() << "B"
+                << " | PCM=" << _pcm16.size() << " samples ("
+                << std::fixed << std::setprecision(1) << duration_ms << " ms)"
+                << " | Hex: " << std::hex << std::uppercase << std::setfill('0');
+            for (size_t i = 0; i < frame->size(); ++i) {
+                oss << std::setw(2) << static_cast<int>(frame->data()[i]) << ' ';
+            }
+            std::cout << oss.str() << "\n\n" << std::flush;
 
             // Stream the modulated audio samples to the soundcard and block until playback finishes.
             audio::play(_pcm16);
