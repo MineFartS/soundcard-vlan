@@ -15,7 +15,6 @@
 #include <string>
 #include <thread>
 
-#include "lib/readerwriterqueue/readerwriterqueue.h"
 #include "lib/philh_myftp_biz/stru.h"
 #include "lib/philh_myftp_biz/remap.h"
 #include "lib/miniaudio/miniaudio.h"
@@ -34,8 +33,7 @@ namespace audio {
     std::atomic<const PCM16*> tx_buf_{ nullptr };
     std::atomic<size_t> tx_pos_{ 0 };
 
-    using CaptureQueue = moodycamel::BlockingReaderWriterQueue<PCM16>;
-    CaptureQueue rx_queue_{ 128 };
+    Queue rx_queue_(128);
 
     void callback(ma_device* /*dev*/, void* out, const void* in, ma_uint32 frames) {
         
@@ -177,13 +175,6 @@ namespace audio {
         while (tx_buf_.load(std::memory_order_acquire) != nullptr) {
             thread::sleep_for(1ms);
         }
-    }
-
-    // Blocks until the next chunk of microphone PCM16 samples is available.
-    PCM16 record() {
-        PCM16 chunk;
-        rx_queue_.wait_dequeue(chunk);
-        return chunk;
     }
 
 } // namespace audio

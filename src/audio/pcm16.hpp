@@ -9,6 +9,7 @@
 #include <vector>
 #include <cmath>
 
+#include "lib/readerwriterqueue/readerwriterqueue.h"
 #include "lib/libmodem/bitstream.h"
 #include "lib/libmodem/modulator.h"
 #include "src/audio/constants.hpp"
@@ -17,6 +18,8 @@
 namespace audio {
 
     using PCM16 = std::vector<int16_t>;
+
+    using Queue = moodycamel::BlockingReaderWriterQueue<PCM16>;
 
     // Converts an unwrapped AX.25 frame (without FCS) into 16-bit signed PCM Bell 202 AFSK audio.
     inline PCM16 pcm16(kiss::AX25 ax25_bytes) {
