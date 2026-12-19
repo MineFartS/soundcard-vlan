@@ -23,8 +23,6 @@ namespace tx {
 
     using namespace std::chrono_literals;
 
-    std::string device;
-
     kiss::Queue _queue(64);
 
     // Continuously waits for KISS frames and passes them to the modem transmitter.
