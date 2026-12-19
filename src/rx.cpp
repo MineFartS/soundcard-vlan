@@ -18,7 +18,7 @@
 #include "src/audio/card.hpp"
 #include "src/audio/constants.hpp"
 #include "src/audio/pcm16.hpp"
-#include "src/kiss/frame.hpp"
+#include "src/frame/kiss.hpp"
 #include "src/kiss/log.hpp"
 #include "src/kiss/types.hpp"
 
@@ -72,7 +72,7 @@ namespace rx {
                     ax25_with_fcs.begin() + payload_len
                 );
 
-                kiss::Frame kiss_frame(raw_packet.data(), raw_packet.size());
+                frame::Kiss kiss_frame(raw_packet.data(), raw_packet.size());
                 kiss::log_frame("RX", kiss_frame, raw_packet);
 
                 if (tncattach::attached_if >= 0) {

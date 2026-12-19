@@ -18,8 +18,7 @@
 
 #include "lib/tncattach/tncattach.hpp"
 
-#include "src/kiss/frame.hpp"
-#include "src/kiss/types.hpp"
+#include "src/kiss.hpp"
 
 namespace iface_ {
 

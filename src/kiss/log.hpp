@@ -11,7 +11,7 @@
 #include <sstream>
 
 #include "src/audio/constants.hpp"
-#include "src/kiss/frame.hpp"
+#include "src/kiss.hpp"
 
 namespace kiss {
 

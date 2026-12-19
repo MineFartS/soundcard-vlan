@@ -18,9 +18,9 @@
 
 #include "src/audio/card.hpp"
 #include "src/audio/pcm16.hpp"
-#include "src/kiss/frame.hpp"
 #include "src/kiss/types.hpp"
 #include "src/kiss/log.hpp"
+#include "src/kiss.hpp"
 
 namespace tx {
 
