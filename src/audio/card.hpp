@@ -10,6 +10,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstring>
+#include <iostream>
 #include <thread>
 
 #include "lib/miniaudio/miniaudio.h"
@@ -21,6 +22,7 @@ namespace audio {
     using namespace std::chrono_literals;
 
     ma_device dac{};
+    bool dac_ready_ = false;
     std::atomic<const PCM16*> tx_buf_{ nullptr };
     size_t tx_pos_ = 0;
 
@@ -54,17 +56,33 @@ namespace audio {
         cfg.dataCallback      = callback;
         // TODO - Support devices other than default
 
-        ma_device_init(nullptr, &cfg, &dac);
-        ma_device_start(&dac);
+        ma_result res = ma_device_init(nullptr, &cfg, &dac);
+        if (res != MA_SUCCESS) {
+            std::cerr << "Failed to initialize audio device: " << ma_result_description(res) << "\n";
+            return;
+        }
+
+        res = ma_device_start(&dac);
+        if (res != MA_SUCCESS) {
+            std::cerr << "Failed to start audio device: " << ma_result_description(res) << "\n";
+            ma_device_uninit(&dac);
+            return;
+        }
+
+        dac_ready_ = true;
+        std::cout << "Audio device initialized: " << dac.playback.name << "\n";
     }
 
     void cleanup() {
         tx_buf_.store(nullptr, std::memory_order_release);
-        ma_device_uninit(&dac);
+        if (dac_ready_) {
+            ma_device_uninit(&dac);
+            dac_ready_ = false;
+        }
     }
 
     void play(const PCM16& samples) {
-        if (samples.empty()) return;
+        if (!dac_ready_ || samples.empty()) return;
 
         tx_pos_ = 0;
         tx_buf_.store(&samples, std::memory_order_release);
