@@ -25,11 +25,6 @@ namespace audio {
     inline PCM16 pcm16(ax25::Frame ax25_bytes) {
         if (ax25_bytes.empty()) return {};
 
-        // 1. Append 2-byte AX.25 CRC-16-CCITT FCS (tncattach KISS frames do not include FCS)
-        auto crc = libmodem::ax25::compute_crc_using_lut(ax25_bytes.begin(), ax25_bytes.end());
-        ax25_bytes.push_back(crc[0]);
-        ax25_bytes.push_back(crc[1]);
-
         // 2. Build NRZI-encoded HDLC bitstream (flags + LSB bits + bit-stuffing + NRZI)
         std::vector<uint8_t> bitstream = libmodem::ax25::encode_bitstream(
             ax25_bytes,
