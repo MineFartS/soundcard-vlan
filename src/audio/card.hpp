@@ -24,26 +24,33 @@ namespace audio {
     ma_device dac{};
     bool dac_ready_ = false;
     std::atomic<const PCM16*> tx_buf_{ nullptr };
-    size_t tx_pos_ = 0;
+    std::atomic<size_t> tx_pos_{ 0 };
 
     void callback(ma_device* /*dev*/, void* out, const void* /*in*/, ma_uint32 frames) {
         auto* dst = static_cast<int16_t*>(out);
         const PCM16* buf = tx_buf_.load(std::memory_order_acquire);
 
-        if (!buf || tx_pos_ >= buf->size()) {
+        if (!buf) {
             std::memset(dst, 0, frames * sizeof(int16_t));
-            if (buf) tx_buf_.store(nullptr, std::memory_order_release);
             return;
         }
 
-        size_t n = std::min<size_t>(frames, buf->size() - tx_pos_);
-        std::memcpy(dst, buf->data() + tx_pos_, n * sizeof(int16_t));
+        size_t pos = tx_pos_.load(std::memory_order_relaxed);
+        if (pos >= buf->size()) {
+            std::memset(dst, 0, frames * sizeof(int16_t));
+            tx_buf_.store(nullptr, std::memory_order_release);
+            return;
+        }
+
+        size_t n = std::min<size_t>(frames, buf->size() - pos);
+        std::memcpy(dst, buf->data() + pos, n * sizeof(int16_t));
         if (n < frames) {
             std::memset(dst + n, 0, (frames - n) * sizeof(int16_t));
         }
 
-        tx_pos_ += n;
-        if (tx_pos_ >= buf->size()) {
+        pos += n;
+        tx_pos_.store(pos, std::memory_order_relaxed);
+        if (pos >= buf->size()) {
             tx_buf_.store(nullptr, std::memory_order_release);
         }
     }
@@ -84,7 +91,7 @@ namespace audio {
     void play(const PCM16& samples) {
         if (!dac_ready_ || samples.empty()) return;
 
-        tx_pos_ = 0;
+        tx_pos_.store(0, std::memory_order_relaxed);
         tx_buf_.store(&samples, std::memory_order_release);
 
         while (tx_buf_.load(std::memory_order_acquire) != nullptr) {
