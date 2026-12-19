@@ -9,6 +9,13 @@
 
 namespace ax25 {
 
-    using Frame = std::vector<uint8_t>;
+    using Raw = std::vector<uint8_t>;
+
+    class Frame : public Raw { public:
+        
+        template <typename... Args>
+        Frame(Args... args) : Raw(args...) {}
+
+    };
 
 }
