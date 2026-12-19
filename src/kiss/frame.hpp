@@ -9,7 +9,7 @@
 #include <iterator>
 #include <vector>
 
-#include "lib/libmodem/formatter.h"
+#include "lib/libmodem/libmodem.hpp"
 #include "src/kiss/types.hpp"
 
 namespace kiss {
