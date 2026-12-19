@@ -4,8 +4,10 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <vector>
+#include <cmath>
 
 #include "lib/libmodem/bitstream.h"
 #include "lib/libmodem/modulator.h"
@@ -44,8 +46,11 @@ namespace audio {
         pcm.reserve(bitstream.size() * (SAMPLE_RATE / BAUD_RATE + 1));
 
         for (uint8_t bit : bitstream) {
-            auto samples = modulator.modulate_ints(bit);
-            pcm.insert(pcm.end(), samples.begin(), samples.end());
+            auto samples = modulator.modulate_doubles(bit);
+            for (double s : samples) {
+                double clamped = std::clamp(s, -1.0, 1.0);
+                pcm.push_back(static_cast<int16_t>(std::lrint(clamped * 24000.0)));
+            }
         }
 
         return pcm;
