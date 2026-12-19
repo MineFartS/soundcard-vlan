@@ -13,7 +13,7 @@
 #include "lib/libmodem/bitstream.h"
 #include "lib/libmodem/modulator.h"
 #include "src/audio/constants.hpp"
-#include "src/kiss/types.hpp"
+#include "src/ax25.hpp"
 
 namespace audio {
 
@@ -22,7 +22,7 @@ namespace audio {
     using Queue = moodycamel::BlockingReaderWriterQueue<PCM16>;
 
     // Converts an unwrapped AX.25 frame (without FCS) into 16-bit signed PCM Bell 202 AFSK audio.
-    inline PCM16 pcm16(kiss::AX25 ax25_bytes) {
+    inline PCM16 pcm16(ax25::Frame ax25_bytes) {
         if (ax25_bytes.empty()) return {};
 
         // 1. Append 2-byte AX.25 CRC-16-CCITT FCS (tncattach KISS frames do not include FCS)

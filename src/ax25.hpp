@@ -7,10 +7,8 @@
 #include <cstdint>
 #include <vector>
 
-#include "lib/readerwriterqueue/readerwriterqueue.h"
+namespace ax25 {
 
-namespace kiss {
-
-    using AX25 = std::vector<uint8_t>;
+    using Frame = std::vector<uint8_t>;
 
 }

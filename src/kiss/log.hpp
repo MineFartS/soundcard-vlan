@@ -19,7 +19,7 @@ namespace kiss {
     inline void log_frame(
         std::string_view dir,
         const Frame& kiss_frame,
-        const AX25& ax25_frame,
+        const ax25::Frame& ax25_frame,
         size_t pcm_samples = 0
     ) {
         std::ostringstream oss;

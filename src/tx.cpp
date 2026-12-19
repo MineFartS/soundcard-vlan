@@ -18,9 +18,9 @@
 
 #include "src/audio/card.hpp"
 #include "src/audio/pcm16.hpp"
-#include "src/kiss/types.hpp"
 #include "src/kiss/log.hpp"
 #include "src/kiss.hpp"
+#include "src/ax25.hpp"
 
 namespace tx {
 
@@ -37,7 +37,7 @@ namespace tx {
             _queue.wait_dequeue(frame);
 
             // Strip KISS framing (FEND/FESC/command byte) to extract the raw AX.25 payload.
-            kiss::AX25 _ax25 = frame->ax25();
+            ax25::Frame _ax25 = frame->ax25();
 
             // Append CRC-16 FCS, bit-stuff into an HDLC bitstream, and modulate into 1200/2200 Hz AFSK PCM samples.
             audio::PCM16 _pcm16 = audio::pcm16(_ax25);

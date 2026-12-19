@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "lib/libmodem/libmodem.hpp"
-#include "src/kiss/types.hpp"
+#include "src/ax25.hpp"
 
 namespace kiss {
 
@@ -52,7 +52,7 @@ namespace kiss {
         }
 
         // Unwraps KISS framing and returns the raw AX.25 frame bytes (without FCS).
-        AX25 ax25() const {
+        ax25::Frame ax25() const {
             libmodem::kiss::decoder decoder;
             if (!decoder.decode(buffer_.begin(), buffer_.end())) {
                 return {};
@@ -61,7 +61,7 @@ namespace kiss {
             for (const auto& f : decoder.frames()) {
                 // Lower nibble 0x00 = Data Frame (ignores port nibble in upper 4 bits)
                 if ((f.command_byte & 0x0F) == static_cast<uint8_t>(libmodem::kiss::command::data_frame)) {
-                    return AX25(f.data.begin(), f.data.end());
+                    return ax25::Frame(f.data.begin(), f.data.end());
                 }
             }
             return {};

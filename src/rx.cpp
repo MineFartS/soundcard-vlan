@@ -20,7 +20,7 @@
 #include "src/audio/pcm16.hpp"
 #include "src/frame/kiss.hpp"
 #include "src/kiss/log.hpp"
-#include "src/kiss/types.hpp"
+#include "src/ax25.hpp"
 
 namespace rx {
 
@@ -50,7 +50,7 @@ namespace rx {
                 norm_samples.push_back(static_cast<double>(s) / 32768.0);
             }
 
-            std::vector<uint8_t> bits = demodulator.demodulate(norm_samples);
+            ax25::Frame bits = demodulator.demodulate(norm_samples);
             auto frames = hdlc_decoder.decode(bits);
 
             for (auto& ax25_with_fcs : frames) {
@@ -67,7 +67,7 @@ namespace rx {
                     continue;
                 }
 
-                kiss::AX25 raw_packet(
+                ax25::Frame raw_packet(
                     ax25_with_fcs.begin(),
                     ax25_with_fcs.begin() + payload_len
                 );
