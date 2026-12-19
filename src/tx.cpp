@@ -35,6 +35,13 @@ namespace tx {
             // Block indefinitely until a KissFrame is enqueued.
             _queue.wait_dequeue(frame);
 
+            // Log the byte count and hex dump of the outgoing KISS-encoded frame.
+            std::cout << "TX (" << frame->size() << " bytes): ";
+            for (size_t i = 0; i < frame->size(); ++i) {
+                std::printf("%02X ", frame->data()[i]);
+            }
+            std::cout << "\n" << std::flush;
+
             // Strip KISS framing (FEND/FESC/command byte) to extract the raw AX.25 payload.
             kiss::AX25 _ax25 = frame->ax25();
 
