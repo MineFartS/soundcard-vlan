@@ -20,6 +20,7 @@
 #include "src/audio/pcm16.hpp"
 #include "src/kiss/frame.hpp"
 #include "src/kiss/types.hpp"
+#include "src/kiss/log.hpp"
 
 namespace tx {
 
@@ -41,18 +42,7 @@ namespace tx {
             // Append CRC-16 FCS, bit-stuff into an HDLC bitstream, and modulate into 1200/2200 Hz AFSK PCM samples.
             audio::PCM16 _pcm16 = audio::pcm16(_ax25);
 
-            // Format a single diagnostic line showing pipeline sizes, playback duration, and full KISS hex dump.
-            const double duration_ms = (static_cast<double>(_pcm16.size()) / audio::SAMPLE_RATE) * 1000.0;
-            std::ostringstream oss;
-            oss << "[TX] KISS=" << frame->size() << "B"
-                << " | AX25=" << _ax25.size() << "B"
-                << " | PCM=" << _pcm16.size() << " samples ("
-                << std::fixed << std::setprecision(1) << duration_ms << " ms)"
-                << " | Hex: " << std::hex << std::uppercase << std::setfill('0');
-            for (size_t i = 0; i < frame->size(); ++i) {
-                oss << std::setw(2) << static_cast<int>(frame->data()[i]) << ' ';
-            }
-            std::cout << oss.str() << "\n\n" << std::flush;
+            kiss::log_frame("TX", *frame, _ax25, _pcm16.size());
 
             // Stream the modulated audio samples to the soundcard and block until playback finishes.
             audio::play(_pcm16);
