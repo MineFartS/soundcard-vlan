@@ -24,8 +24,6 @@
 
 namespace rx {
 
-    using _queue = audio::rx_queue_;
-
     // Demodulates incoming PCM16 audio into HDLC bits, verifies AX.25 CRC, and writes to TAP.
     inline void run_mic() {
 
@@ -38,11 +36,10 @@ namespace rx {
 
         libmodem::ax25::bitstream_decoder hdlc_decoder;
 
-        audio::PCM16 chunk;
         while (true) {
 
             // Block indefinitely until a PCM16 chunk is enqueued.
-            queue_.wait_dequeue(chunk);
+            audio::PCM16 chunk = audio::listen();
 
             std::vector<double> norm_samples;
             norm_samples.reserve(chunk.size());

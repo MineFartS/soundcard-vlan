@@ -146,4 +146,11 @@ namespace audio {
         }
     }
 
+    PCM16 listen() {
+        PCM16 chunk;
+        if (dac_ready_)
+            rx_queue_.wait_dequeue(chunk);
+        return chunk;
+    }
+
 } // namespace audio
