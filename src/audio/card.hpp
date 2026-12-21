@@ -78,11 +78,7 @@ namespace audio {
         ma_device_info* capture_infos = nullptr;
         ma_uint32 capture_count = 0;
 
-        ma_result res = ma_context_get_devices(&ctx, &playback_infos, &playback_count, &capture_infos, &capture_count);
-        if (res != MA_SUCCESS) {
-            std::cerr << "Failed to enumerate playback devices: " << ma_result_description(res) << "\n";
-            return nullopt;
-        }
+        ma_context_get_devices(&ctx, &playback_infos, &playback_count, &capture_infos, &capture_count);
 
         ma_device_info* infos = is_capture ? capture_infos : playback_infos;
         ma_uint32 count       = is_capture ? capture_count : playback_count;
@@ -102,11 +98,7 @@ namespace audio {
     }
 
     void init() {
-        ma_result res = ma_context_init(nullptr, 0, nullptr, &ctx);
-        if (res != MA_SUCCESS) {
-            std::cerr << "Failed to initialize audio context: " << ma_result_description(res) << "\n";
-            return;
-        }
+        ma_context_init(nullptr, 0, nullptr, &ctx);
         ctx_ready_ = true;
 
         ma_device_config cfg  = ma_device_config_init(ma_device_type_duplex);
@@ -132,22 +124,8 @@ namespace audio {
             cfg.capture.pDeviceID  = &(*cap_id);
         }
 
-        res = ma_device_init(&ctx, &cfg, &dac);
-        if (res != MA_SUCCESS) {
-            std::cerr << "Failed to initialize audio device: " << ma_result_description(res) << "\n";
-            ma_context_uninit(&ctx);
-            ctx_ready_ = false;
-            return;
-        }
-
-        res = ma_device_start(&dac);
-        if (res != MA_SUCCESS) {
-            std::cerr << "Failed to start audio device: " << ma_result_description(res) << "\n";
-            ma_device_uninit(&dac);
-            ma_context_uninit(&ctx);
-            ctx_ready_ = false;
-            return;
-        }
+        ma_device_init(&ctx, &cfg, &dac);
+        ma_device_start(&dac);
 
         dac_ready_ = true;
         std::cout << "Audio duplex initialized: Out=[" << dac.playback.name
