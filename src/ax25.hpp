@@ -50,10 +50,8 @@ namespace ax25 {
             pcm.reserve(bitstream.size() * (audio::SAMPLE_RATE / audio::BAUD_RATE + 1));
 
             for (uint8_t bit : bitstream) {
-                auto samples = modulator.modulate_doubles(bit);
-                for (double s : samples) {
-                    double clamped = std::clamp(s, -1.0, 1.0);
-                    pcm.push_back(static_cast<int16_t>(std::lrint(clamped * 24000.0)));
+                for (double s : modulator.modulate_doubles(bit)) {
+                    pcm.add_sample(s);
                 }
             }
 
