@@ -40,7 +40,7 @@ namespace tx {
             ax25::Frame _ax25 = frame->ax25();
 
             // Append CRC-16 FCS, bit-stuff into an HDLC bitstream, and modulate into 1200/2200 Hz AFSK PCM samples.
-            audio::PCM16 _pcm16 = audio::pcm16(_ax25);
+            audio::PCM16 _pcm16 = _ax25.pcm16();
 
             logger::frame("TX", *frame, _ax25, _pcm16.size());
 
