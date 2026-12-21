@@ -8,20 +8,19 @@
 
 #include <algorithm>
 #include <atomic>
-#include <chrono>
 #include <cstring>
 #include <iostream>
 #include <optional>
 #include <string>
-#include <thread>
 
-#include "lib/philh_myftp_biz/stru.h"
 #include "lib/philh_myftp_biz/remap.h"
 #include "lib/miniaudio/miniaudio.h"
 #include "src/audio/constants.hpp"
 #include "src/audio/pcm16.hpp"
 
 namespace audio {
+
+    using dev_id = optional<ma_device_id>;
 
     int device;
 
@@ -72,21 +71,12 @@ namespace audio {
         }
     }
 
-    optional<ma_device_id> _get_device(bool is_capture = false) {
-        ma_device_info* playback_infos = nullptr;
-        ma_uint32 playback_count = 0;
-        ma_device_info* capture_infos = nullptr;
-        ma_uint32 capture_count = 0;
-
-        ma_context_get_devices(&ctx, &playback_infos, &playback_count, &capture_infos, &capture_count);
-
-        ma_device_info* infos = is_capture ? capture_infos : playback_infos;
-        int count = static_cast<int>(is_capture ? capture_count : playback_count);
+    dev_id _get_device(str name, ma_device_info* infos, int count) {
 
         if (0 <= device && device < count)
             return infos[device].id;
 
-        std::cerr << (is_capture ? "Capture" : "Playback") << " device '" << device << "' not found. Available devices:\n";
+        std::cerr << name << " device '" << device << "' not found. Available devices:\n";
         for (int i = 0; i < count; ++i) {
             std::cerr << "  [" << i << "] " << infos[i].name << "\n";
         }
@@ -95,6 +85,7 @@ namespace audio {
     }
 
     void init() {
+
         ma_context_init(nullptr, 0, nullptr, &ctx);
         ctx_ready_ = true;
 
@@ -106,11 +97,15 @@ namespace audio {
         cfg.sampleRate        = SAMPLE_RATE;
         cfg.dataCallback      = callback;
 
+        ma_device_info* playback_infos = nullptr;
+        ma_uint32 playback_count = 0;
+        ma_device_info* capture_infos = nullptr;
+        ma_uint32 capture_count = 0;
+        ma_context_get_devices(&ctx, &playback_infos, &playback_count, &capture_infos, &capture_count);
+
         // Only look up specific device IDs when not using the system default
-        optional<ma_device_id> play_id;
-        optional<ma_device_id> cap_id;
-        play_id = _get_device(false);
-        cap_id  = _get_device(true);
+        dev_id play_id = _get_device("Playback", playback_infos, static_cast<int>(playback_count));
+        dev_id cap_id  = _get_device("Capture",  capture_infos,  static_cast<int>(capture_count));
         if (!play_id || !cap_id) {
             ma_context_uninit(&ctx);
             ctx_ready_ = false;
