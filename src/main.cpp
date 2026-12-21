@@ -38,11 +38,16 @@ int main(int argc, char** argv) {
         .default_value(string("1"))
         .help("Host ID of IPv4 address for the virtual interface (10.93.0.X)");
 
-    program.add_argument("-d", "--device")
+    program.add_argument("-in", "--input-device")
         .default_value(0)
         .scan<'i', int>()
-        .help("Audio input/output device index");
+        .help("Audio input device index");
     
+    program.add_argument("-out", "--output-device")
+        .default_value(0)
+        .scan<'i', int>()
+        .help("Audio output device index");
+
     // Parse command-line arguments; print usage help and exit if validation fails.
     try {
         program.parse_args(argc, argv);
@@ -60,7 +65,8 @@ int main(int argc, char** argv) {
     iface_::init();
     
     // Discover Audio Card
-    audio::device = program.get<int>("--device");
+    audio::input_dev  = program.get<int>("--input-device");
+    audio::output_dev = program.get<int>("--output-device");
     audio::init();
 
     // Start the audio transmission worker

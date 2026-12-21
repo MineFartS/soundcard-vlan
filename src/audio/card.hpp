@@ -22,7 +22,8 @@ namespace audio {
 
     using dev_id = optional<ma_device_id>;
 
-    int device;
+    int input_dev;
+    int output_dev;
 
     ma_context ctx{};
     ma_device dac{};
@@ -71,7 +72,7 @@ namespace audio {
         }
     }
 
-    dev_id _get_device(str name, ma_device_info* infos, int count) {
+    dev_id _get_device(str name, int device, ma_device_info* infos, int count) {
 
         if (0 <= device && device < count)
             return infos[device].id;
@@ -104,8 +105,8 @@ namespace audio {
         ma_context_get_devices(&ctx, &playback_infos, &playback_count, &capture_infos, &capture_count);
 
         // Only look up specific device IDs when not using the system default
-        dev_id play_id = _get_device("Playback", playback_infos, static_cast<int>(playback_count));
-        dev_id cap_id  = _get_device("Capture",  capture_infos,  static_cast<int>(capture_count));
+        dev_id play_id = _get_device("Playback", output_dev, playback_infos, static_cast<int>(playback_count));
+        dev_id cap_id  = _get_device("Capture",  input_dev,  capture_infos,  static_cast<int>(capture_count));
         if (!play_id || !cap_id) {
             ma_context_uninit(&ctx);
             ctx_ready_ = false;
