@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 #include <csignal>
-#include <cstdint>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -40,8 +39,9 @@ int main(int argc, char** argv) {
         .help("Host ID of IPv4 address for the virtual interface (10.93.0.X)");
 
     program.add_argument("-d", "--device")
-        .default_value(string("default"))
-        .help("Audio input/output device name or index");
+        .default_value(0)
+        .scan<'i', int>()
+        .help("Audio input/output device index");
     
     // Parse command-line arguments; print usage help and exit if validation fails.
     try {
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
     audio::init();
 
     // Start the audio transmission worker
-    audio::device = program.get<string>("--device");
+    audio::device = program.get<int>("--device");
     tx::run();
 
     // Perform standard cleanup if the main event loop exits normally.

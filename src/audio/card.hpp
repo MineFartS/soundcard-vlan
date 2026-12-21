@@ -23,7 +23,7 @@
 
 namespace audio {
 
-    str device;
+    int device;
 
     ma_context ctx{};
     ma_device dac{};
@@ -81,16 +81,13 @@ namespace audio {
         ma_context_get_devices(&ctx, &playback_infos, &playback_count, &capture_infos, &capture_count);
 
         ma_device_info* infos = is_capture ? capture_infos : playback_infos;
-        ma_uint32 count       = is_capture ? capture_count : playback_count;
+        int count = static_cast<int>(is_capture ? capture_count : playback_count);
 
-        for (ma_uint32 i = 0; i < count; ++i) {
-            if (stru::has_str_nc<str>(infos[i].name, device)) {
-                return infos[i].id;
-            }
-        }
+        if (0 <= device && device < count)
+            return infos[device].id;
 
         std::cerr << (is_capture ? "Capture" : "Playback") << " device '" << device << "' not found. Available devices:\n";
-        for (ma_uint32 i = 0; i < count; ++i) {
+        for (int i = 0; i < count; ++i) {
             std::cerr << "  [" << i << "] " << infos[i].name << "\n";
         }
 
@@ -112,17 +109,15 @@ namespace audio {
         // Only look up specific device IDs when not using the system default
         optional<ma_device_id> play_id;
         optional<ma_device_id> cap_id;
-        if (device != "default") {
-            play_id = _get_device(false);
-            cap_id  = _get_device(true);
-            if (!play_id || !cap_id) {
-                ma_context_uninit(&ctx);
-                ctx_ready_ = false;
-                return;
-            }
-            cfg.playback.pDeviceID = &(*play_id);
-            cfg.capture.pDeviceID  = &(*cap_id);
+        play_id = _get_device(false);
+        cap_id  = _get_device(true);
+        if (!play_id || !cap_id) {
+            ma_context_uninit(&ctx);
+            ctx_ready_ = false;
+            return;
         }
+        cfg.playback.pDeviceID = &(*play_id);
+        cfg.capture.pDeviceID  = &(*cap_id);
 
         ma_device_init(&ctx, &cfg, &dac);
         ma_device_start(&dac);
