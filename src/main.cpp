@@ -58,10 +58,12 @@ int main(int argc, char** argv) {
     // Initialize the virtual network interface
     iface_::ipaddr = "10.93.0." + program.get<string>("--id");
     iface_::init();
+    
+    // Discover Audio Card
+    audio::device = program.get<int>("--device");
     audio::init();
 
     // Start the audio transmission worker
-    audio::device = program.get<int>("--device");
     tx::run();
 
     // Perform standard cleanup if the main event loop exits normally.
