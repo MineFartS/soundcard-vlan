@@ -9,10 +9,10 @@
 
 #include "lib/readerwriterqueue/readerwriterqueue.h"
 
-namespace audio {
+namespace pcm16 {
 
-    using PCM16 = std::vector<int16_t>;
+    using Frame = std::vector<int16_t>;
 
-    using Queue = moodycamel::BlockingReaderWriterQueue<PCM16>;
+    using Queue = moodycamel::BlockingReaderWriterQueue<Frame>;
 
 } // namespace audio

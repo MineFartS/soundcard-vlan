@@ -16,7 +16,7 @@
 #include "lib/philh_myftp_biz/remap.h"
 #include "lib/miniaudio/miniaudio.h"
 #include "src/audio/constants.hpp"
-#include "src/audio/pcm16.hpp"
+#include "src/pcm16.hpp"
 
 namespace audio {
 
@@ -30,22 +30,22 @@ namespace audio {
     bool ctx_ready_ = false;
     bool dac_ready_ = false;
 
-    std::atomic<const PCM16*> tx_buf_{ nullptr };
+    std::atomic<const pcm16::Frame*> tx_buf_{ nullptr };
     std::atomic<size_t> tx_pos_{ 0 };
 
-    Queue rx_queue_(128);
+    pcm16::Queue rx_queue_(128);
 
     void callback(ma_device* /*dev*/, void* out, const void* in, ma_uint32 frames) {
         
         // Capture incoming microphone samples into the lock-free RX queue
         if (in && frames > 0) {
             const auto* src = static_cast<const int16_t*>(in);
-            rx_queue_.try_enqueue(PCM16(src, src + frames));
+            rx_queue_.try_enqueue(pcm16::Frame(src, src + frames));
         }
 
         // Play outgoing speaker samples from the active TX buffer
         auto* dst = static_cast<int16_t*>(out);
-        const PCM16* buf = tx_buf_.load(std::memory_order_acquire);
+        const pcm16::Frame* buf = tx_buf_.load(std::memory_order_acquire);
 
         if (!buf) {
             std::memset(dst, 0, frames * sizeof(int16_t));
@@ -135,7 +135,7 @@ namespace audio {
         }
     }
 
-    void play(const PCM16& samples) {
+    void play(const pcm16::Frame& samples) {
         if (!dac_ready_ || samples.empty()) return;
 
         tx_pos_.store(0, std::memory_order_relaxed);
@@ -146,8 +146,8 @@ namespace audio {
         }
     }
 
-    PCM16 listen() {
-        PCM16 chunk;
+    pcm16::Frame listen() {
+        pcm16::Frame chunk;
         if (dac_ready_)
             rx_queue_.wait_dequeue(chunk);
         return chunk;

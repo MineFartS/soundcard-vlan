@@ -17,10 +17,10 @@
 
 #include "src/audio/card.hpp"
 #include "src/audio/constants.hpp"
-#include "src/audio/pcm16.hpp"
 #include "src/frame/kiss.hpp"
 #include "src/ax25.hpp"
 #include "src/logger.hpp"
+#include "src/pcm16.hpp"
 
 namespace rx {
 
@@ -39,7 +39,7 @@ namespace rx {
         while (true) {
 
             // Block indefinitely until a PCM16 chunk is enqueued.
-            audio::PCM16 chunk = audio::listen();
+            pcm16::Frame6 chunk = audio::listen();
 
             std::vector<double> norm_samples;
             norm_samples.reserve(chunk.size());

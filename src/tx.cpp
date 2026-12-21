@@ -17,10 +17,10 @@
 #include "lib/tncattach/tncattach.hpp"
 
 #include "src/audio/card.hpp"
-#include "src/audio/pcm16.hpp"
 #include "src/kiss.hpp"
 #include "src/ax25.hpp"
 #include "src/logger.hpp"
+#include "src/pcm16.hpp"
 
 namespace tx {
 
@@ -40,7 +40,7 @@ namespace tx {
             ax25::Frame _ax25 = frame->ax25();
 
             // Append CRC-16 FCS, bit-stuff into an HDLC bitstream, and modulate into 1200/2200 Hz AFSK PCM samples.
-            audio::PCM16 _pcm16 = _ax25.pcm16();
+            pcm16::Frame _pcm16 = _ax25.pcm16();
 
             logger::frame("TX", *frame, _ax25, _pcm16.size());
 

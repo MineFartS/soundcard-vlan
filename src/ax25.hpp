@@ -11,7 +11,7 @@
 #include "lib/libmodem/modulator.h"
 
 #include "src/audio/constants.hpp"
-#include "src/audio/pcm16.hpp"
+#include "src/pcm16.hpp"
 
 namespace ax25 {
 
@@ -28,7 +28,7 @@ namespace ax25 {
         }
 
         // Converts an unwrapped AX.25 frame (without FCS) into 16-bit signed PCM Bell 202 AFSK audio.
-        audio::PCM16 pcm16() {
+        pcm16::Frame pcm16() {
             if (empty()) return {};
 
             // 2. Build NRZI-encoded HDLC bitstream (flags + LSB bits + bit-stuffing + NRZI)
@@ -46,7 +46,7 @@ namespace ax25 {
                 audio::SAMPLE_RATE
             );
 
-            audio::PCM16 pcm;
+            pcm16::Frame pcm;
             pcm.reserve(bitstream.size() * (audio::SAMPLE_RATE / audio::BAUD_RATE + 1));
 
             for (uint8_t bit : bitstream) {
