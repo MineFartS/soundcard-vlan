@@ -13,12 +13,12 @@
 #include "src/audio/constants.hpp"
 #include "src/kiss.hpp"
 
-namespace kiss {
+namespace logger {
 
     // Logs a formatted packet summary with KISS/AX.25 byte counts, optional PCM duration, and hex dump.
-    inline void log_frame(
+    inline void frame(
         std::string_view dir,
-        const Frame& kiss_frame,
+        const kiss::Frame& kiss_frame,
         const ax25::Frame& ax25_frame,
         size_t pcm_samples = 0
     ) {

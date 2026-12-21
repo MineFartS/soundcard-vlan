@@ -18,9 +18,9 @@
 
 #include "src/audio/card.hpp"
 #include "src/audio/pcm16.hpp"
-#include "src/kiss/log.hpp"
 #include "src/kiss.hpp"
 #include "src/ax25.hpp"
+#include "src/logger.hpp"
 
 namespace tx {
 
@@ -42,7 +42,7 @@ namespace tx {
             // Append CRC-16 FCS, bit-stuff into an HDLC bitstream, and modulate into 1200/2200 Hz AFSK PCM samples.
             audio::PCM16 _pcm16 = audio::pcm16(_ax25);
 
-            kiss::log_frame("TX", *frame, _ax25, _pcm16.size());
+            logger::frame("TX", *frame, _ax25, _pcm16.size());
 
             // Stream the modulated audio samples to the soundcard and block until playback finishes.
             audio::play(_pcm16);
