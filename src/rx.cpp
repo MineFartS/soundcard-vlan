@@ -10,15 +10,10 @@
 #include <vector>
 #include <unistd.h>
 
-#include "lib/libmodem/bitstream.h"
-#include "lib/libmodem/demodulator.h"
-#include "lib/libmodem/libmodem.hpp"
 #include "lib/tncattach/tncattach.hpp"
 
 #include "src/audio/card.hpp"
-#include "src/audio/constants.hpp"
 #include "src/frame/kiss.hpp"
-#include "src/ax25.hpp"
 #include "src/logger.hpp"
 #include "src/pcm16.hpp"
 
@@ -27,55 +22,24 @@ namespace rx {
     // Demodulates incoming PCM16 audio into HDLC bits, verifies AX.25 CRC, and writes to TAP.
     inline void run_mic() {
 
-        libmodem::afsk_demodulator demodulator(
-            audio::MARK_FREQ_HZ,
-            audio::SPACE_FREQ_HZ,
-            audio::BAUD_RATE,
-            audio::SAMPLE_RATE
-        );
-
-        libmodem::ax25::bitstream_decoder hdlc_decoder;
-
         while (true) {
 
             // Block indefinitely until a PCM16 chunk is enqueued.
-            pcm16::Frame6 chunk = audio::listen();
+            pcm16::Frame chunk = audio::listen();
 
-            std::vector<double> norm_samples;
-            norm_samples.reserve(chunk.size());
-            for (int16_t s : chunk) {
-                norm_samples.push_back(static_cast<double>(s) / 32768.0);
-            }
-
-            ax25::Frame bits = demodulator.demodulate(norm_samples);
-            auto frames = hdlc_decoder.decode(bits);
-
-            for (auto& ax25_with_fcs : frames) {
-                if (ax25_with_fcs.size() <= 2) continue;
-
-                const size_t payload_len = ax25_with_fcs.size() - 2;
-                auto expected_crc = libmodem::ax25::compute_crc_using_lut(
-                    ax25_with_fcs.begin(),
-                    ax25_with_fcs.begin() + payload_len
-                );
-
-                if (ax25_with_fcs[payload_len]     != expected_crc[0] ||
-                    ax25_with_fcs[payload_len + 1] != expected_crc[1]) {
-                    continue;
-                }
-
-                ax25::Frame raw_packet(
-                    ax25_with_fcs.begin(),
-                    ax25_with_fcs.begin() + payload_len
-                );
+            for (auto& raw_packet : chunk.ax25()) {
 
                 frame::Kiss kiss_frame(raw_packet.data(), raw_packet.size());
                 logger::frame("RX", kiss_frame, raw_packet);
 
                 if (tncattach::attached_if >= 0) {
-                    ssize_t written = write(tncattach::attached_if, raw_packet.data(), raw_packet.size());
-                    (void)written;
+                    (void)write(
+                        tncattach::attached_if,
+                        raw_packet.data(),
+                        raw_packet.size()
+                    );
                 }
+                
             }
         }
     }
