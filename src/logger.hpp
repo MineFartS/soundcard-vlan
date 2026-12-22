@@ -15,11 +15,13 @@
 
 namespace logger {
 
+    using Raw = std::vector<uint8_t>;
+
     // Logs a formatted packet summary with KISS/AX.25 byte counts, optional PCM duration, and hex dump.
     inline void frame(
         std::string_view dir,
-        const kiss::Frame& kiss_frame,
-        const ax25::Frame& ax25_frame,
+        const Raw& kiss_frame,
+        const Raw& ax25_frame,
         size_t pcm_samples = 0
     ) {
         std::ostringstream oss;

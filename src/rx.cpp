@@ -13,7 +13,6 @@
 #include "lib/tncattach/tncattach.hpp"
 
 #include "src/audio/card.hpp"
-#include "src/frame/kiss.hpp"
 #include "src/logger.hpp"
 #include "src/pcm16.hpp"
 
@@ -29,8 +28,7 @@ namespace rx {
 
             for (auto& raw_packet : chunk.ax25()) {
 
-                frame::Kiss kiss_frame(raw_packet.data(), raw_packet.size());
-                logger::frame("RX", kiss_frame, raw_packet);
+                logger::frame("RX", raw_packet, raw_packet);
 
                 if (tncattach::attached_if >= 0) {
                     (void)write(
