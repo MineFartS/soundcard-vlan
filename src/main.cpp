@@ -15,6 +15,7 @@ using std::string;
 #include "src/audio/card.hpp"
 #include "src/iface.cpp"
 #include "src/tx.cpp"
+#include "src/rx.cpp"
 
 // Stops the audio transmitter and tears down the virtual network interface.
 void cleanup(void) {
@@ -69,8 +70,11 @@ int main(int argc, char** argv) {
     audio::output_dev = program.get<int>("--output-device");
     audio::init();
 
-    // Start the audio transmission worker
-    tx::run();
+    // Start the audio workers
+    tx::start();
+    rx::start();
+    tx::join();
+    rx::join();
 
     // Perform standard cleanup if the main event loop exits normally.
     cleanup();

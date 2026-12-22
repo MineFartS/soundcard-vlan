@@ -38,10 +38,14 @@ namespace rx {
         }
     }
 
-    // Spawns the background audio reception and demodulation thread.
-    inline void run() {
-        std::thread mic(run_mic);
-        mic.detach();
+    std::thread _thread;
+
+    inline void start() {
+        _thread = std::thread(run_mic);
+    }
+
+    inline void join() {
+        _thread.join();
     }
 
 } // namespace rx

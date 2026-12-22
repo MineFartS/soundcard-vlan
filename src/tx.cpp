@@ -10,6 +10,7 @@
 #include <iostream>
 #include <sstream>
 #include <unistd.h>
+#include <vector>
 
 #include "lib/tncattach/tncattach.hpp"
 
@@ -61,13 +62,18 @@ namespace tx {
         }
     }
 
+    std::vector<std::thread> _thread;
+
     // Spawns the background audio transmission thread listening on the provided pipe file descriptor.
-    void run() {
-        using std::thread;
-        thread spk = std::thread(run_spk);
-        thread tap = std::thread(run_tap);
-        spk.join();
-        tap.join();
+    inline void start() {
+        _thread.emplace_back(run_spk);
+        _thread.emplace_back(run_tap);
+    }
+
+    inline void join() {
+        for (auto& t : _thread) {
+            t.join();
+        }
     }
     
 }
