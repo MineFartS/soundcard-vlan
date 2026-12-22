@@ -14,6 +14,9 @@
 
 namespace rx {
 
+    #pragma GCC diagnostic push
+    #pragma GCC diagnostic ignored "-Wunused-result"
+
     // Demodulates incoming PCM16 audio into HDLC bits, verifies AX.25 CRC, and writes to TAP.
     inline void run_mic() {
 
@@ -37,6 +40,8 @@ namespace rx {
             }
         }
     }
+
+    #pragma GCC diagnostic pop
 
     std::thread _thread;
 

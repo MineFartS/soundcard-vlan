@@ -10,8 +10,7 @@
 
 #include "lib/readerwriterqueue/readerwriterqueue.h"
 
-#include "lib/libmodem/bitstream.h"
-#include "lib/libmodem/demodulator.h"
+#include "lib/libmodem/demodulator.cpp"
 #include "lib/libmodem/libmodem.hpp"
 
 #include "src/audio/constants.hpp"
