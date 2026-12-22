@@ -5,7 +5,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -14,6 +13,8 @@
 #include "lib/libmodem/bitstream.h"
 #include "lib/libmodem/demodulator.h"
 #include "lib/libmodem/libmodem.hpp"
+
+#include "src/audio/constants.hpp"
 
 namespace ax25 { class Frame; }
 

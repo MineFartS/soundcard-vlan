@@ -4,17 +4,13 @@
 
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
 #include <thread>
-#include <vector>
 #include <unistd.h>
 
 #include "lib/tncattach/tncattach.hpp"
 
 #include "src/audio/card.hpp"
 #include "src/logger.hpp"
-#include "src/pcm16.hpp"
 
 namespace rx {
 

@@ -5,10 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <utility>
-#include <memory>
-#include <thread>
 #include <string>
-#include <chrono>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -16,11 +13,9 @@
 
 #include "lib/tncattach/tncattach.hpp"
 
-#include "src/audio/card.hpp"
 #include "src/kiss.hpp"
 #include "src/ax25.hpp"
 #include "src/logger.hpp"
-#include "src/pcm16.hpp"
 
 namespace tx {
 

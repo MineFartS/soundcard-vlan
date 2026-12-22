@@ -10,7 +10,6 @@
 #include "lib/libmodem/bitstream.h"
 #include "lib/libmodem/modulator.h"
 
-#include "src/audio/constants.hpp"
 #include "src/pcm16.hpp"
 
 namespace ax25 {

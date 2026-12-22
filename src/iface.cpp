@@ -2,23 +2,10 @@
 // Copyright (c) 2026 Phil Hunt <philiphuntiv@gmail.com>
 // SPDX-License-Identifier: MIT
 
-#include <stdint.h>
-#include <atomic>
-#include <cassert>
-#include <cstdint>
-#include <cstring>
 #include <iostream>
 #include <string>
-#include <thread>
-
-#include <linux/if_tun.h>
-#include <net/if.h>
-#include <sys/socket.h>
-#include <unistd.h>
 
 #include "lib/tncattach/tncattach.hpp"
-
-#include "src/kiss.hpp"
 
 namespace iface_ {
 
